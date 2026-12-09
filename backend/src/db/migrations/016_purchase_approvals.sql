@@ -1,0 +1,2 @@
+CREATE TABLE IF NOT EXISTS purchase_order_approvals (id INTEGER PRIMARY KEY AUTOINCREMENT,purchase_order_id INTEGER NOT NULL REFERENCES purchase_orders(id),approver_id INTEGER REFERENCES users(id),decision TEXT NOT NULL CHECK(decision IN ('APPROVED','REJECTED')),comments TEXT NOT NULL DEFAULT '',created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP);
+CREATE INDEX IF NOT EXISTS idx_purchase_order_approvals_parent ON purchase_order_approvals(purchase_order_id);
