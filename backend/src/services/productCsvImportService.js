@@ -1,4 +1,5 @@
 const { ValidationError, mapDatabaseError } = require('../utils/errors');
+const batchStockLedger = require('./batchStockLedger');
 
 const ALLOWED_COLUMNS = new Set([
   'sku', 'name', 'category', 'description', 'quantity',
@@ -138,6 +139,7 @@ function importProductsCsv(csvText) {
         item.quantity, item.reorderLevel, item.unitPrice, item.supplierId
       );
       if (item.quantity > 0) {
+        batchStockLedger.recordStockIncrease(Number(result.lastInsertRowid), item.quantity, 'LEGACY-CSV');
         insertMovement.run(result.lastInsertRowid, item.quantity, 'Initial stock', 'Imported from CSV');
       }
       imported.push({ row: item.rowNumber, id: Number(result.lastInsertRowid), sku: item.sku });
