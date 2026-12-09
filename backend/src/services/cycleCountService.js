@@ -1,4 +1,5 @@
 const db = require('../db');
+const batchStockLedger = require('./batchStockLedger');
 const { ValidationError, NotFoundError, ConflictError } = require('../utils/errors');
 
 function getCountOrThrow(id) {
@@ -128,6 +129,7 @@ function reconcileCycleCount(rawId) {
     for (const item of items) {
       const delta = item.counted_quantity - item.current_quantity;
       if (delta !== 0) {
+        batchStockLedger.applyStockDelta(item.product_id, delta, 'CYCLE-COUNT-ADJUSTMENT');
         updateProduct.run(item.counted_quantity, item.product_id);
         movement.run(item.product_id, delta, 'Cycle count reconciliation',
           `${count.reference}: snapshot ${item.expected_quantity}, counted ${item.counted_quantity}`);
