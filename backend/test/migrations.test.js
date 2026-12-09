@@ -185,7 +185,7 @@ test('initial baseline migration preserves existing database records without ove
     );
 
     const result = runMigrations(db);
-    assert.deepEqual(result.applied, ['001_initial_schema.sql', '002_product_categories.sql', '003_cycle_counts.sql']);
+    assert.deepEqual(result.applied, ['001_initial_schema.sql', '002_product_categories.sql', '003_cycle_counts.sql', '004_product_batches.sql']);
     assert.equal(db.prepare('SELECT COUNT(*) AS n FROM categories WHERE name = ?').get('General').n, 1);
 
     assert.equal(db.prepare('SELECT COUNT(*) AS n FROM users').get().n, 1);
@@ -194,6 +194,7 @@ test('initial baseline migration preserves existing database records without ove
       'owner@existing.local'
     );
     assert.equal(db.prepare('SELECT quantity FROM products WHERE sku=?').get('EXIST-1').quantity, 25);
+    assert.equal(db.prepare('SELECT quantity_available FROM product_batches WHERE product_id=(SELECT id FROM products WHERE sku=?)').get('EXIST-1').quantity_available, 25);
   } finally {
     db.close();
   }
@@ -233,16 +234,18 @@ test('migrate and seed CLI scripts run cleanly against isolated DB_PATH', () => 
       env: { ...process.env, DB_PATH: dbFile },
       encoding: 'utf8'
     });
-    assert.match(migrateOut, /Applied: 3/);
+    assert.match(migrateOut, /Applied: 4/);
 
     const statusOut = execFileSync(process.execPath, ['src/db/migrate.js', '--status'], {
       cwd: backendDir,
       env: { ...process.env, DB_PATH: dbFile },
       encoding: 'utf8'
     });
-    assert.match(statusOut, /Applied migrations \(3\)/);
+    assert.match(statusOut, /Applied migrations \(4\)/);
     assert.match(statusOut, /001_initial_schema\.sql/);
     assert.match(statusOut, /002_product_categories\.sql/);
+    assert.match(statusOut, /003_cycle_counts\.sql/);
+    assert.match(statusOut, /004_product_batches\.sql/);
     assert.match(statusOut, /Pending migrations \(0\)/);
 
     const seedOut1 = execFileSync(process.execPath, ['src/db/seed.js'], {

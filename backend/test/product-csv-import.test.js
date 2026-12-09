@@ -44,6 +44,9 @@ test('CSV import creates valid products, initial stock movements, and reports re
   assert.equal(movement.reason, 'Initial stock');
   assert.equal(movement.note, 'Imported from CSV');
 
+  db.prepare('DELETE FROM product_batches WHERE product_id IN (SELECT id FROM products WHERE sku IN (?, ?, ?))').run(
+    existingSku, `CSV-${suffix}-1`, `CSV-${suffix}-2`
+  );
   db.prepare('DELETE FROM products WHERE sku IN (?, ?, ?)').run(
     existingSku, `CSV-${suffix}-1`, `CSV-${suffix}-2`
   );

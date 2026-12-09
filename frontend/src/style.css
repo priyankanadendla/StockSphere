@@ -32,3 +32,17 @@
 .cycle-count-footer{display:flex;align-items:center;justify-content:space-between;gap:15px;padding-top:18px;margin-top:16px;border-top:1px solid #edf0f4}
 .cycle-count-footer p{font-size:11px;margin:0}
 @media(max-width:700px){.cycle-count-create,.cycle-count-footer{align-items:stretch;flex-direction:column}.cycle-count-create button{width:100%}.cycle-count-footer .cycle-count-actions{justify-content:flex-start}}
+
+
+/* Batch and expiry management */
+.batch-form{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.batch-form .field input,.batch-form .field select,.batch-filter{border:1px solid #dfe5ed;border-radius:6px;padding:9px 10px;background:#fff;color:#263448;font-size:12px;min-width:0}
+.batch-form-submit{display:flex;align-items:end}
+.batch-actions{display:flex;align-items:center;gap:5px}
+.batch-actions input{width:58px;border:1px solid #dfe5ed;border-radius:6px;padding:7px;font-size:11px}
+.batch-actions select{max-width:105px;border:1px solid #dfe5ed;border-radius:6px;padding:7px;font-size:10px;background:#fff}
+.batch-actions .secondary{padding:7px 9px}
+.batch-actions .text-btn{padding:6px}
+.pill.warn{background:#fff5df;color:#b7791f}
+@media(max-width:1000px){.batch-form{grid-template-columns:repeat(2,minmax(0,1fr))}.batch-actions{flex-wrap:wrap}}
+@media(max-width:600px){.batch-form{grid-template-columns:1fr}.batch-form-submit .primary{width:100%}.batch-workspace .panel-head{align-items:flex-start;gap:10px;flex-direction:column}.batch-filter{width:100%}}

@@ -11,7 +11,7 @@ const productRules = {
   name: { type: 'string', max: 160 },
   category: { type: 'string', max: 100 },
   description: { type: 'string', max: 2000 },
-  quantity: { type: 'number', min: 0 },
+  quantity: { type: 'number', integer: true, min: 0 },
   reorder_level: { type: 'number', min: 0 },
   unit_price: { type: 'number', min: 0 },
   supplier_id: { type: 'number', integer: true, min: 1 }

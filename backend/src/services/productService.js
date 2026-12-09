@@ -1,7 +1,9 @@
 const db = require('../db');
+const batchStockLedger = require('./batchStockLedger');
 const {
   ValidationError,
   NotFoundError,
+  ConflictError,
   mapDatabaseError
 } = require('../utils/errors');
 
@@ -74,7 +76,7 @@ function createProduct(payload = {}) {
     throw new ValidationError('SKU and product name are required');
   }
 
-  if (![quantity, reorder_level, unit_price].every(
+  if (!Number.isSafeInteger(Number(quantity)) || ![quantity, reorder_level, unit_price].every(
     (v) => Number.isFinite(Number(v)) && Number(v) >= 0
   )) {
     throw new ValidationError(
@@ -101,6 +103,7 @@ function createProduct(payload = {}) {
     );
 
     if (Number(quantity) > 0) {
+      batchStockLedger.recordStockIncrease(Number(result.lastInsertRowid), Number(quantity), 'LEGACY-INITIAL');
       db.prepare(`
         INSERT INTO stock_movements(
           product_id,change_amount,reason,note
@@ -150,12 +153,16 @@ function updateProduct(rawId, payload = {}) {
   if (
     !sku ||
     !name ||
+    !Number.isSafeInteger(quantity) ||
     ![quantity, reorder, price].every((v) => Number.isFinite(v) && v >= 0)
   ) {
     throw new ValidationError('Invalid product fields');
   }
 
   const runUpdate = db.transaction(() => {
+    const delta = quantity - old.quantity;
+    if (delta) batchStockLedger.applyStockDelta(id, delta);
+
     db.prepare(`
       UPDATE products
       SET sku=?,name=?,category=?,description=?,quantity=?,
@@ -173,8 +180,6 @@ function updateProduct(rawId, payload = {}) {
       supplier || null,
       id
     );
-
-    const delta = quantity - old.quantity;
 
     if (delta) {
       db.prepare(`
@@ -207,7 +212,10 @@ function updateProduct(rawId, payload = {}) {
 }
 
 function deleteProduct(rawId) {
-  const result = db.prepare('DELETE FROM products WHERE id=?').run(Number(rawId));
+  const id = Number(rawId);
+  const hasBatches = db.prepare('SELECT 1 FROM product_batches WHERE product_id=? LIMIT 1').get(id);
+  if (hasBatches) throw new ConflictError('Products with batch history cannot be deleted; deplete or archive the product instead');
+  const result = db.prepare('DELETE FROM products WHERE id=?').run(id);
 
   if (!result.changes) {
     throw new NotFoundError('Product not found');
@@ -236,6 +244,7 @@ function adjustStock(rawId, payload = {}) {
   }
 
   const runAdjust = db.transaction(() => {
+    batchStockLedger.applyStockDelta(id, amount);
     db.prepare(`
       UPDATE products
       SET quantity=quantity+?,updated_at=CURRENT_TIMESTAMP
