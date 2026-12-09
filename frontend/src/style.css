@@ -98,3 +98,9 @@
 .audit-filters input,.audit-filters select{border:1px solid #dfe5ed;border-radius:6px;padding:9px;background:#fff;color:#263448}
 .audit-json{display:block;max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:10px;color:#667085}
 @media(max-width:650px){.audit-filters{grid-template-columns:1fr}}
+
+
+/* Inventory valuation and stock aging reports */
+.inventory-report-filters{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0 18px}
+.inventory-report-filters input,.inventory-report-filters select{border:1px solid #dfe5ed;border-radius:6px;padding:9px;background:#fff;color:#263448}
+@media(max-width:650px){.inventory-report-filters{grid-template-columns:1fr}}
