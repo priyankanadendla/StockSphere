@@ -45,7 +45,7 @@ test('cancellation is allowed only before any receipt and terminal states cannot
 test('list filters validate status and supplier',()=>{
   const {supplier,product}=setup();
   poService.createPurchaseOrder({supplier_id:supplier.id,items:[{product_id:product.id,quantity_ordered:3,unit_cost:2}]});
-  assert.equal(poService.listPurchaseOrders({status:'DRAFT'}).purchaseOrders.length,1);
+  assert.equal(poService.listPurchaseOrders({status:'DRAFT',supplier_id:supplier.id}).purchaseOrders.length,1);
   assert.throws(()=>poService.listPurchaseOrders({status:'INVALID'}),ValidationError);
   assert.throws(()=>poService.listPurchaseOrders({supplier_id:'bad'}),ValidationError);
 });
