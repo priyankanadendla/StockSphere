@@ -160,6 +160,9 @@ function updateProduct(rawId, payload = {}) {
   }
 
   const runUpdate = db.transaction(() => {
+    const delta = quantity - old.quantity;
+    if (delta) batchStockLedger.applyStockDelta(id, delta);
+
     db.prepare(`
       UPDATE products
       SET sku=?,name=?,category=?,description=?,quantity=?,
@@ -178,10 +181,7 @@ function updateProduct(rawId, payload = {}) {
       id
     );
 
-    const delta = quantity - old.quantity;
-
     if (delta) {
-      batchStockLedger.applyStockDelta(id, delta);
       db.prepare(`
         INSERT INTO stock_movements(
           product_id,change_amount,reason,note
