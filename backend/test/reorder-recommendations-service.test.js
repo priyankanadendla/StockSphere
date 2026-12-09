@@ -8,9 +8,7 @@ const service = require('../src/services/reorder-recommendationsService');
 const { ValidationError, NotFoundError } = require('../src/utils/errors');
 
 test('generates reorder quantities for low-stock products and lists product details', () => {
-  const product = productService.createProduct({
-    sku: `REORDER-${Date.now()}`, name: 'Reorder fixture', quantity: 2, reorder_level: 5, unit_price: 3
-  });
+  const product = productService.createProduct({ sku: `REORDER-${Date.now()}`, name: 'Reorder fixture', quantity: 2, reorder_level: 5, unit_price: 3 });
   const generated = service.generate();
   const item = generated.recommendations.find(row => row.product_id === product.id);
   assert.ok(item);
@@ -22,10 +20,10 @@ test('generates reorder quantities for low-stock products and lists product deta
 });
 
 test('updates recommendation status and rejects invalid statuses or missing records', () => {
-  const product = productService.createProduct({
-    sku: `REORDER-STATUS-${Date.now()}`, name: 'Reorder status fixture', quantity: 0, reorder_level: 4, unit_price: 1
-  });
-  const recommendation = service.generate().recommendations.find(row => row.product_id === product.id);
+  const product = productService.createProduct({ sku: `REORDER-STATUS-${Date.now()}`, name: 'Reorder status fixture', quantity: 0, reorder_level: 4, unit_price: 1 });
+  service.generate();
+  const recommendation = service.list().recommendations.find(row => row.product_id === product.id);
+  assert.ok(recommendation);
   assert.equal(service.setStatus(recommendation.id, 'ordered').status, 'ORDERED');
   assert.throws(() => service.setStatus(recommendation.id, 'UNKNOWN'), ValidationError);
   assert.throws(() => service.setStatus(999999, 'OPEN'), NotFoundError);
