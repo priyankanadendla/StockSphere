@@ -16,15 +16,6 @@ function getBatchOrThrow(id) {
   if (!batch) throw new NotFoundError('Batch not found');
   return batch;
 }
-function expiryState(expiryDate, available) {
-  if (available <= 0) return 'DEPLETED';
-  if (!expiryDate) return 'UNKNOWN';
-  const today = new Date().toISOString().slice(0, 10);
-  if (expiryDate < today) return 'EXPIRED';
-  const limit = new Date();
-  limit.setUTCDate(limit.getUTCDate() + 30);
-  return expiryDate <= limit.toISOString().slice(0, 10) ? 'EXPIRING_SOON' : 'ACTIVE';
-}
 function listBatches(options = {}) {
   const days = options.expiringInDays === undefined ? 30 : Number(options.expiringInDays);
   if (!Number.isInteger(days) || days < 0 || days > 365) throw new ValidationError('expiringInDays must be between 0 and 365');
@@ -44,7 +35,7 @@ function listBatches(options = {}) {
   if (status === 'UNKNOWN') conditions.push('b.quantity_available>0 AND b.expiry_date IS NULL');
   if (status === 'EXPIRED') conditions.push("b.quantity_available>0 AND b.expiry_date < date('now')");
   if (status === 'EXPIRING_SOON') conditions.push("b.quantity_available>0 AND b.expiry_date >= date('now') AND b.expiry_date <= date('now', '+' || @days || ' days')");
-  if (status === 'ACTIVE') conditions.push("b.quantity_available>0 AND (b.expiry_date IS NULL OR b.expiry_date > date('now', '+' || @days || ' days'))");
+  if (status === 'ACTIVE') conditions.push("b.quantity_available>0 AND b.expiry_date IS NOT NULL AND b.expiry_date > date('now', '+' || @days || ' days')");
   const where = conditions.length ? 'WHERE ' + conditions.join(' AND ') : '';
   const batches = db.prepare(`
     SELECT b.*, p.sku, p.name AS product_name, s.name AS supplier_name,
