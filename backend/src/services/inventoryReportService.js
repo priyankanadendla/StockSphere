@@ -51,7 +51,7 @@ function getStockAging(options = {}) {
     LEFT JOIN suppliers s ON s.id=p.supplier_id
     ${where ? where + ' AND ' : 'WHERE '}b.quantity_available>0
     ORDER BY age_days DESC,p.name,b.batch_number
-  `.all(params);
+  `).all(params);
   const aging=rows.map(row=>({...row,age_bucket:row.age_days<=30?'0-30 days':row.age_days<=60?'31-60 days':row.age_days<=90?'61-90 days':'90+ days'}));
   const buckets=['0-30 days','31-60 days','61-90 days','90+ days'];
   const summary=buckets.map(bucket=>({bucket,batches:aging.filter(x=>x.age_bucket===bucket).length,units:aging.filter(x=>x.age_bucket===bucket).reduce((n,x)=>n+x.quantity_available,0)}));
