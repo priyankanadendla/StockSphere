@@ -45,7 +45,7 @@ function listBatches(options = {}) {
   if (status === 'ACTIVE') conditions.push("b.quantity_available>0 AND b.expiry_date IS NOT NULL AND b.expiry_date > date('now', '+' || @days || ' days')");
   const where = conditions.length ? 'WHERE ' + conditions.join(' AND ') : '';
   const batches = db.prepare(`
-    SELECT b.*, p.sku, p.name AS product_name, s.name AS supplier_name,
+    SELECT b.*, p.sku, p.name AS product_name, s.name AS supplier_name, w.name AS warehouse_name,
       CASE
         WHEN b.quantity_available=0 THEN 'DEPLETED'
         WHEN b.expiry_date IS NULL THEN 'UNKNOWN'
@@ -62,10 +62,11 @@ function listBatches(options = {}) {
   `).all(params);
   const summary = db.prepare(`
     SELECT COUNT(*) AS total_batches,
-      COALESCE(SUM(CASE WHEN quantity_available>0 AND expiry_date < date('now') THEN 1 ELSE 0 END),0) AS expired_batches,
-      COALESCE(SUM(CASE WHEN quantity_available>0 AND expiry_date >= date('now') AND expiry_date <= date('now', '+' || @days || ' days') THEN 1 ELSE 0 END),0) AS expiring_soon_batches,
-      COALESCE(SUM(quantity_available),0) AS units_in_batches
-    FROM product_batches
+      COALESCE(SUM(CASE WHEN b.quantity_available>0 AND b.expiry_date < date('now') THEN 1 ELSE 0 END),0) AS expired_batches,
+      COALESCE(SUM(CASE WHEN b.quantity_available>0 AND b.expiry_date >= date('now') AND b.expiry_date <= date('now', '+' || @days || ' days') THEN 1 ELSE 0 END),0) AS expiring_soon_batches,
+      COALESCE(SUM(b.quantity_available),0) AS units_in_batches
+    FROM product_batches b
+    ${where}
   `).get(params);
   return { batches, summary, expiringInDays: days };
 }
