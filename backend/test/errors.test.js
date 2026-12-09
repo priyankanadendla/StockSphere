@@ -206,7 +206,9 @@ test('modular routes preserve contracts and route validation/not-found errors th
   assert.equal(invalidProduct.status, 400);
   assert.equal(invalidProduct.body.message, 'SKU and product name are required');
 
-  const invalidAdjust = await invokeApp(app, 'POST', '/api/products/1/adjust', authHeader, { change_amount: 1.5 });
+  const adjustmentProduct = db.prepare('SELECT id FROM products ORDER BY id LIMIT 1').get();
+  assert.ok(adjustmentProduct, 'seeded product fixture should exist');
+  const invalidAdjust = await invokeApp(app, 'POST', `/api/products/${adjustmentProduct.id}/adjust`, authHeader, { change_amount: 1.5 });
   assert.equal(invalidAdjust.status, 400);
   assert.equal(invalidAdjust.body.message, 'Enter a non-zero whole number; stock cannot become negative');
 
