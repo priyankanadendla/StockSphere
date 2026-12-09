@@ -24,7 +24,7 @@ function csvCell(value) {
 function exportMovements(options = {}) {
   const firstPage = movementService.listMovements({ ...options, page: 1, limit: 100 });
   if (firstPage.pagination.total > MAX_EXPORT_ROWS) {
-    throw new ValidationError(\`Export is limited to \${MAX_EXPORT_ROWS} rows; narrow the date range or filters\`);
+    throw new ValidationError('Export is limited to ' + MAX_EXPORT_ROWS + ' rows; narrow the date range or filters');
   }
 
   const rows = [...firstPage.movements];
