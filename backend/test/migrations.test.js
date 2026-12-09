@@ -240,8 +240,9 @@ test('migrate and seed CLI scripts run cleanly against isolated DB_PATH', () => 
       env: { ...process.env, DB_PATH: dbFile },
       encoding: 'utf8'
     });
-    assert.match(statusOut, /Applied migrations \(1\)/);
+    assert.match(statusOut, /Applied migrations \(2\)/);
     assert.match(statusOut, /001_initial_schema\.sql/);
+    assert.match(statusOut, /002_product_categories\.sql/);
     assert.match(statusOut, /Pending migrations \(0\)/);
 
     const seedOut1 = execFileSync(process.execPath, ['src/db/seed.js'], {
