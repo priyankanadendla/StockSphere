@@ -121,3 +121,4 @@ Existing merged PR: **PR #1** (`feature/owner-auth-security`) — Authentication
 ## Batch 1 implementation status
 
 - [x] Product Categories Management — branch `feature/product-category-management`; normalized categories table, legacy category backfill, protected CRUD API, product category selector, management screen, and service tests.
+- [x] Server-side Product Pagination — branch `feature/server-side-product-pagination`; database-backed search pagination, total counts, low-stock filtering, responsive page controls, and service regression tests.
