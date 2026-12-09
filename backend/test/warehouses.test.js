@@ -31,5 +31,5 @@ test('warehouses enforce unique codes, stock-safe deactivation and main protecti
  const east=warehouseService.createWarehouse({name:'South Store',code:'SOUTH'});
  assert.throws(()=>warehouseService.setWarehouseActive(1,false),ConflictError);
  assert.equal(warehouseService.setWarehouseActive(east.id,false).is_active,0);
- assert.throws(()=>warehouseService.setWarehouseActive(east.id,true),ValidationError);
+ assert.equal(warehouseService.setWarehouseActive(east.id,true).is_active,1);
 });
