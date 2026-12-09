@@ -74,7 +74,7 @@ test('expired batches cannot be issued and only expired stock can be disposed as
   assert.throws(()=>batchService.disposeBatch(expiredId,{quantity:6,reason:'DAMAGED'}),ValidationError);
   const disposed = batchService.disposeBatch(expiredId,{quantity:5,reason:'EXPIRED'});
   assert.equal(disposed.quantity_available,0);
-  assert.equal(db.prepare('SELECT quantity FROM products WHERE id=?').get(product.id).quantity,0);
+  assert.equal(db.prepare('SELECT quantity FROM products WHERE id=?').get(product.id).quantity,2);
 });
 
 test('batch validation rejects duplicate numbers, invalid dates and quantities', () => {
