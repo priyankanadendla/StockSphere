@@ -20,3 +20,15 @@
 .csv-import-button input{display:none}
 .csv-report ul{margin:0;padding-left:20px;color:#596579;font-size:12px;line-height:1.8}
 .csv-report li{overflow-wrap:anywhere}
+
+
+/* Cycle counting and stock reconciliation */
+.cycle-count-create{display:flex;gap:10px;max-width:650px}
+.cycle-count-create input{flex:1;min-width:0;border:1px solid #dfe5ed;border-radius:7px;padding:10px 12px;font-size:12px}
+.cycle-count-row{cursor:pointer}
+.cycle-count-row:hover{background:#f8faff}
+.cycle-count-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.counted-quantity{width:112px;border:1px solid #dfe5ed;border-radius:6px;padding:8px;font-size:12px}
+.cycle-count-footer{display:flex;align-items:center;justify-content:space-between;gap:15px;padding-top:18px;margin-top:16px;border-top:1px solid #edf0f4}
+.cycle-count-footer p{font-size:11px;margin:0}
+@media(max-width:700px){.cycle-count-create,.cycle-count-footer{align-items:stretch;flex-direction:column}.cycle-count-create button{width:100%}.cycle-count-footer .cycle-count-actions{justify-content:flex-start}}
