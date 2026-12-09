@@ -27,7 +27,7 @@ function getSupplierAnalytics(options = {}) {
 
   const params = {};
   const where = search
-    ? 'WHERE s.name LIKE @search OR COALESCE(s.company, '') LIKE @search'
+    ? "WHERE s.name LIKE @search OR COALESCE(s.company, '') LIKE @search"
     : '';
 
   if (search) params.search = `%${search}%`;
