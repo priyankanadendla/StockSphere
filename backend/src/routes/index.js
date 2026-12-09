@@ -28,6 +28,7 @@ const supplierReturnsRoutes = require('./supplier-returnsRoutes');
 const reorderRecommendationsRoutes = require('./reorder-recommendationsRoutes');
 const productArchiveRestoreRoutes = require('./product-archive-restoreRoutes');
 const purchaseApprovalsRoutes = require('./purchase-approvalsRoutes');
+const adjustmentReasonsRoutes = require('./adjustmentreasonsRoutes');
 
 const router = express.Router();
 
@@ -60,5 +61,6 @@ router.use('/supplier-returns', supplierReturnsRoutes);
 router.use('/reorder-recommendations', reorderRecommendationsRoutes);
 router.use('/product-lifecycle', productArchiveRestoreRoutes);
 router.use('/purchase-approvals', purchaseApprovalsRoutes);
+router.use('/adjustment-reasons', adjustmentReasonsRoutes);
 
 module.exports = router;
