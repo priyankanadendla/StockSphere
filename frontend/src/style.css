@@ -78,3 +78,23 @@
 .supplier-analytics-filters{display:grid;grid-template-columns:repeat(3,minmax(150px,1fr));gap:12px;margin:12px 0 18px}
 .supplier-analytics-filters input,.supplier-analytics-filters select{border:1px solid #dfe5ed;border-radius:6px;padding:9px;background:#fff;color:#263448}
 @media(max-width:650px){.supplier-analytics-filters{grid-template-columns:1fr}}
+
+
+/* Product barcode register and scanner lookup */
+.barcode-scan{display:flex;gap:10px;max-width:680px}
+.barcode-scan input,.barcode-form input,.barcode-form select{border:1px solid #dfe5ed;border-radius:6px;padding:10px;background:#fff;color:#263448;font-size:12px}
+.barcode-scan input{flex:1;min-width:0}
+.barcode-result{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:14px;padding:13px;border:1px solid #dcefe4;background:#f2fbf5;border-radius:8px}
+.barcode-result small{display:block;margin-top:4px;color:#667085}
+.barcode-form{display:grid;grid-template-columns:1.2fr 1.2fr .8fr auto auto;gap:12px;align-items:end}
+.barcode-primary{display:flex;align-items:center;gap:7px;font-size:11px;color:#596579;white-space:nowrap;padding-bottom:10px}
+.barcode-primary input{width:auto}
+@media(max-width:1000px){.barcode-form{grid-template-columns:1fr 1fr}.barcode-primary{padding:0}}
+@media(max-width:600px){.barcode-form{grid-template-columns:1fr}.barcode-scan,.barcode-result{align-items:stretch;flex-direction:column}.barcode-scan button{width:100%}}
+
+
+/* Append-only audit activity viewer */
+.audit-filters{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0 18px}
+.audit-filters input,.audit-filters select{border:1px solid #dfe5ed;border-radius:6px;padding:9px;background:#fff;color:#263448}
+.audit-json{display:block;max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:10px;color:#667085}
+@media(max-width:650px){.audit-filters{grid-template-columns:1fr}}
