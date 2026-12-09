@@ -12,9 +12,9 @@ INSERT OR IGNORE INTO warehouses(id,name,code,address,is_active)
 VALUES(1,'Main Warehouse','MAIN','',1);
 
 ALTER TABLE product_batches
-  ADD COLUMN warehouse_id INTEGER NOT NULL DEFAULT 1 REFERENCES warehouses(id);
+  ADD COLUMN warehouse_id INTEGER NOT NULL DEFAULT 1;
 ALTER TABLE goods_receipts
-  ADD COLUMN warehouse_id INTEGER NOT NULL DEFAULT 1 REFERENCES warehouses(id);
+  ADD COLUMN warehouse_id INTEGER NOT NULL DEFAULT 1;
 
 CREATE TABLE IF NOT EXISTS warehouse_stock (
   warehouse_id INTEGER NOT NULL REFERENCES warehouses(id) ON DELETE RESTRICT,
@@ -63,3 +63,31 @@ CREATE INDEX IF NOT EXISTS idx_product_batches_warehouse
   ON product_batches(warehouse_id,product_id,quantity_available);
 CREATE INDEX IF NOT EXISTS idx_warehouse_stock_product
   ON warehouse_stock(product_id,warehouse_id);
+
+CREATE TRIGGER IF NOT EXISTS trg_product_batches_warehouse_insert
+BEFORE INSERT ON product_batches
+WHEN NOT EXISTS(SELECT 1 FROM warehouses WHERE id=NEW.warehouse_id)
+BEGIN
+  SELECT RAISE(ABORT,'invalid product batch warehouse_id');
+END;
+
+CREATE TRIGGER IF NOT EXISTS trg_product_batches_warehouse_update
+BEFORE UPDATE OF warehouse_id ON product_batches
+WHEN NOT EXISTS(SELECT 1 FROM warehouses WHERE id=NEW.warehouse_id)
+BEGIN
+  SELECT RAISE(ABORT,'invalid product batch warehouse_id');
+END;
+
+CREATE TRIGGER IF NOT EXISTS trg_goods_receipts_warehouse_insert
+BEFORE INSERT ON goods_receipts
+WHEN NOT EXISTS(SELECT 1 FROM warehouses WHERE id=NEW.warehouse_id)
+BEGIN
+  SELECT RAISE(ABORT,'invalid goods receipt warehouse_id');
+END;
+
+CREATE TRIGGER IF NOT EXISTS trg_goods_receipts_warehouse_update
+BEFORE UPDATE OF warehouse_id ON goods_receipts
+WHEN NOT EXISTS(SELECT 1 FROM warehouses WHERE id=NEW.warehouse_id)
+BEGIN
+  SELECT RAISE(ABORT,'invalid goods receipt warehouse_id');
+END;
