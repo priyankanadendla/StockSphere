@@ -23,7 +23,8 @@ function recordHttpAction(req,statusCode){
  const segments=String(req.originalUrl||req.path||'').split('?')[0].split('/').filter(Boolean);
  const entityType=segments[1]||'api';
  const entityId=req.params?.id||req.params?.productId||req.params?.purchaseOrderId||null;
- const requestData=JSON.stringify(sanitize(req.body||{})).slice(0,10000);
+ const serialized=JSON.stringify(sanitize(req.body||{}));
+ const requestData=serialized.length>10000?JSON.stringify({truncated:true,preview:serialized.slice(0,9000)}):serialized;
  const action=method+' '+(req.baseUrl||'')+(req.route?.path||req.path||'');
  const result=db.prepare(`
   INSERT INTO audit_logs(user_id,actor_email,action,entity_type,entity_id,http_method,route,status_code,request_data)
