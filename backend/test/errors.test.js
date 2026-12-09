@@ -7,6 +7,9 @@ const jwt = require('jsonwebtoken');
 process.env.JWT_SECRET = 'test-secret-key-with-at-least-32-characters';
 
 const createApp = require('../src/app');
+const db = require('../src/db');
+const { seedDatabase } = require('../src/db/seed');
+seedDatabase(db);
 const asyncHandler = require('../src/utils/asyncHandler');
 const {
   AppError,
