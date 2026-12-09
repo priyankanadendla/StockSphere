@@ -12,10 +12,10 @@ const supplierRules = {
   company: { type: 'string', max: 160 }
 };
 
+router.get('/analytics', asyncHandler(supplierController.getSupplierAnalytics));
 router.get('/', asyncHandler(supplierController.listSuppliers));
 router.post('/', validateBody(supplierRules), asyncHandler(supplierController.createSupplier));
 router.put('/:id', validateBody(supplierRules), asyncHandler(supplierController.updateSupplier));
 router.delete('/:id', asyncHandler(supplierController.deleteSupplier));
 
 module.exports = router;
-

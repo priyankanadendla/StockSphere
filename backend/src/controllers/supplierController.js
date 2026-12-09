@@ -1,8 +1,11 @@
 const supplierService = require('../services/supplierService');
 
 function listSuppliers(req, res) {
-  const suppliers = supplierService.listSuppliers();
-  res.json({ suppliers });
+  res.json({ suppliers: supplierService.listSuppliers() });
+}
+
+function getSupplierAnalytics(req, res) {
+  res.json(supplierService.getSupplierAnalytics(req.query));
 }
 
 function createSupplier(req, res) {
@@ -17,13 +20,12 @@ function updateSupplier(req, res) {
 
 function deleteSupplier(req, res) {
   supplierService.deleteSupplier(req.params.id);
-  res.json({
-    message: 'Supplier deleted; linked products remain'
-  });
+  res.json({ message: 'Supplier deleted; linked products remain' });
 }
 
 module.exports = {
   listSuppliers,
+  getSupplierAnalytics,
   createSupplier,
   updateSupplier,
   deleteSupplier
