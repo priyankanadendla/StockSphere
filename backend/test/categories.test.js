@@ -31,6 +31,8 @@ test('category CRUD preserves product references and blocks deleting an assigned
     assert.equal(updated.name, renamed);
     assert.equal(db.prepare('SELECT category FROM products WHERE id = ?').get(productId).category, renamed);
 
+    db.prepare('DELETE FROM products WHERE id = ?').run(productId);
+    productId = null;
     categoryService.deleteCategory(category.id);
     assert.equal(db.prepare('SELECT id FROM categories WHERE id = ?').get(category.id), undefined);
   } finally {
