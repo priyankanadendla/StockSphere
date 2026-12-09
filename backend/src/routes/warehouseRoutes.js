@@ -1,0 +1,10 @@
+const express=require('express');
+const asyncHandler=require('../utils/asyncHandler');
+const controller=require('../controllers/warehouseController');
+const router=express.Router();
+router.get('/',asyncHandler(controller.list));
+router.post('/',asyncHandler(controller.create));
+router.get('/:id/stock',asyncHandler(controller.stock));
+router.put('/:id',asyncHandler(controller.update));
+router.patch('/:id/active',asyncHandler(controller.setActive));
+module.exports=router;
