@@ -11,6 +11,7 @@ const productRoutes = require('./productRoutes');
 const movementRoutes = require('./movementRoutes');
 const supplierRoutes = require('./supplierRoutes');
 const categoryRoutes = require('./categoryRoutes');
+const cycleCountRoutes = require('./cycleCountRoutes');
 
 const router = express.Router();
 
@@ -26,5 +27,6 @@ router.use('/products', productRoutes);
 router.use('/movements', movementRoutes);
 router.use('/suppliers', supplierRoutes);
 router.use('/categories', categoryRoutes);
+router.use('/cycle-counts', cycleCountRoutes);
 
 module.exports = router;
