@@ -1,0 +1,2 @@
+CREATE TABLE IF NOT EXISTS inventory_adjustment_reasons (id INTEGER PRIMARY KEY AUTOINCREMENT, code TEXT NOT NULL UNIQUE, label TEXT NOT NULL UNIQUE, requires_note INTEGER NOT NULL DEFAULT 0 CHECK(requires_note IN (0,1)), is_active INTEGER NOT NULL DEFAULT 1 CHECK(is_active IN (0,1)), created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP);
+CREATE INDEX IF NOT EXISTS idx_adjustment_reasons_active ON inventory_adjustment_reasons(is_active,label);
