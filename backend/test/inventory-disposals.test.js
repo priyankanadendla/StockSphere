@@ -66,6 +66,8 @@ test('disposal validation rejects invalid batch IDs, quantities and reasons', ()
     expiry_date: futureDate()
   });
 
+  const disposalCountBefore = disposalService.list().disposals.length;
+
   assert.throws(() => disposalService.create({ batch_id: 0, quantity: 1, reason: 'DAMAGED' }), ValidationError);
   assert.throws(() => disposalService.create({ batch_id: batch.id, quantity: 0, reason: 'DAMAGED' }), ValidationError);
   assert.throws(() => disposalService.create({ batch_id: batch.id, quantity: 1.5, reason: 'DAMAGED' }), ValidationError);
@@ -73,7 +75,7 @@ test('disposal validation rejects invalid batch IDs, quantities and reasons', ()
   assert.throws(() => disposalService.create({ batch_id: 999999, quantity: 1, reason: 'DAMAGED' }), NotFoundError);
   assert.equal(db.prepare('SELECT quantity_available FROM product_batches WHERE id=?').get(batch.id).quantity_available, 5);
   assert.equal(db.prepare('SELECT quantity FROM products WHERE id=?').get(product.id).quantity, 5);
-  assert.equal(disposalService.list().disposals.length, 0);
+  assert.equal(disposalService.list().disposals.length, disposalCountBefore);
 });
 
 test('over-disposal is rejected without changing stock or creating a record', () => {
