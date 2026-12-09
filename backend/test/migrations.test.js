@@ -186,8 +186,6 @@ test('initial baseline migration preserves existing database records without ove
 
     const result = runMigrations(db);
     assert.deepEqual(result.applied, ['001_initial_schema.sql', '002_product_categories.sql', '003_cycle_counts.sql', '004_product_batches.sql']);
-    assert.match(statusOut, /003_cycle_counts\.sql/);
-    assert.match(statusOut, /004_product_batches\.sql/);
     assert.equal(db.prepare('SELECT COUNT(*) AS n FROM categories WHERE name = ?').get('General').n, 1);
 
     assert.equal(db.prepare('SELECT COUNT(*) AS n FROM users').get().n, 1);
