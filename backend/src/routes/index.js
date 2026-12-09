@@ -14,6 +14,7 @@ const categoryRoutes = require('./categoryRoutes');
 const cycleCountRoutes = require('./cycleCountRoutes');
 const batchRoutes = require('./batchRoutes');
 const purchaseOrderRoutes = require('./purchaseOrderRoutes');
+const goodsReceiptRoutes = require('./goodsReceiptRoutes');
 
 const router = express.Router();
 
@@ -32,5 +33,6 @@ router.use('/categories', categoryRoutes);
 router.use('/cycle-counts', cycleCountRoutes);
 router.use('/batches', batchRoutes);
 router.use('/purchase-orders', purchaseOrderRoutes);
+router.use('/goods-receipts', goodsReceiptRoutes);
 
 module.exports = router;
