@@ -5,16 +5,57 @@ const {
   mapDatabaseError
 } = require('../utils/errors');
 
-function listProducts(query = '') {
-  const q = String(query || '').trim();
+function listProducts(options = {}) {
+  const normalized = typeof options === 'string' ? { q: options } : (options || {});
+  const q = String(normalized.q || '').trim();
+  const page = Number(normalized.page ?? 1);
+  const pageSize = Number(normalized.pageSize ?? 10);
+  const lowStockOnly = normalized.lowStockOnly === true;
 
-  return db.prepare(`
+  if (!Number.isInteger(page) || page < 1) {
+    throw new ValidationError('Page must be a positive integer');
+  }
+  if (!Number.isInteger(pageSize) || pageSize < 1 || pageSize > 100) {
+    throw new ValidationError('Page size must be an integer between 1 and 100');
+  }
+
+  const conditions = [];
+  const parameters = [];
+  if (q) {
+    conditions.push('(p.name LIKE ? OR p.sku LIKE ? OR p.category LIKE ?)');
+    parameters.push(`%${q}%`, `%${q}%`, `%${q}%`);
+  }
+  if (lowStockOnly) {
+    conditions.push('p.quantity <= p.reorder_level');
+  }
+  const where = conditions.length ? `WHERE ${conditions.join(' AND ')}` : '';
+  const totalItems = db.prepare(`
+    SELECT COUNT(*) AS total
+    FROM products p
+    ${where}
+  `).get(...parameters).total;
+  const totalPages = Math.ceil(totalItems / pageSize);
+  const offset = (page - 1) * pageSize;
+  const products = db.prepare(`
     SELECT p.*,s.name supplier_name
     FROM products p
     LEFT JOIN suppliers s ON s.id=p.supplier_id
-    WHERE p.name LIKE ? OR p.sku LIKE ? OR p.category LIKE ?
+    ${where}
     ORDER BY p.id DESC
-  `).all(`%${q}%`, `%${q}%`, `%${q}%`);
+    LIMIT ? OFFSET ?
+  `).all(...parameters, pageSize, offset);
+
+  return {
+    products,
+    pagination: {
+      page,
+      pageSize,
+      totalItems,
+      totalPages,
+      hasNextPage: page < totalPages,
+      hasPreviousPage: page > 1 && totalPages > 0
+    }
+  };
 }
 
 function createProduct(payload = {}) {
