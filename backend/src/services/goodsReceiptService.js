@@ -42,6 +42,8 @@ function receiveAgainstPurchaseOrder(rawId, payload = {}, userId = null) {
   if (!Number.isSafeInteger(poId) || poId <= 0) throw new ValidationError('Invalid purchase order ID');
   const po = db.prepare('SELECT * FROM purchase_orders WHERE id=?').get(poId);
   if (!po) throw new NotFoundError('Purchase order not found');
+  const warehouseId = payload.warehouse_id === undefined ? 1 : Number(payload.warehouse_id);
+  if (!Number.isSafeInteger(warehouseId) || warehouseId <= 0 || !db.prepare('SELECT id FROM warehouses WHERE id=? AND is_active=1').get(warehouseId)) throw new ValidationError('A valid active warehouse_id is required');
   if (!['SENT', 'PARTIALLY_RECEIVED'].includes(po.status)) {
     throw new ConflictError('Only submitted, outstanding purchase orders can receive goods');
   }
@@ -77,9 +79,9 @@ function receiveAgainstPurchaseOrder(rawId, payload = {}, userId = null) {
   const run = db.transaction(() => {
     const temporary = `GRN-PENDING-${Date.now()}-${Math.random().toString(36).slice(2)}`;
     const receiptResult = db.prepare(`
-      INSERT INTO goods_receipts(receipt_number,purchase_order_id,supplier_id,received_by,notes)
-      VALUES(?,?,?,?,?)
-    `).run(temporary, poId, po.supplier_id, userId || null, String(payload.notes || '').slice(0, 2000));
+      INSERT INTO goods_receipts(receipt_number,purchase_order_id,supplier_id,received_by,notes,warehouse_id)
+      VALUES(?,?,?,?,?,?)
+    `).run(temporary, poId, po.supplier_id, userId || null, String(payload.notes || '').slice(0, 2000), warehouseId);
     const receiptId = Number(receiptResult.lastInsertRowid);
     const receiptNumber = `GRN-${new Date().toISOString().slice(0,10).replace(/-/g,'')}-${String(receiptId).padStart(6,'0')}`;
     db.prepare('UPDATE goods_receipts SET receipt_number=? WHERE id=?').run(receiptNumber, receiptId);
@@ -93,7 +95,7 @@ function receiveAgainstPurchaseOrder(rawId, payload = {}, userId = null) {
     for (const line of lines) {
       const existingBatch = db.prepare('SELECT * FROM product_batches WHERE product_id=? AND batch_number=?')
         .get(line.product_id, line.batch_number);
-      if (existingBatch && (existingBatch.expiry_date !== line.expiry_date ||
+      if (existingBatch && (existingBatch.warehouse_id !== warehouseId || existingBatch.expiry_date !== line.expiry_date ||
           existingBatch.supplier_id !== po.supplier_id ||
           Number(existingBatch.unit_cost) !== Number(line.unit_cost))) {
         throw new ConflictError('This batch number already exists with different expiry, supplier or unit cost details');
@@ -106,10 +108,10 @@ function receiveAgainstPurchaseOrder(rawId, payload = {}, userId = null) {
       } else {
         db.prepare(`
           INSERT INTO product_batches(product_id,batch_number,quantity_received,quantity_available,
-            expiry_date,supplier_id,unit_cost)
-          VALUES(?,?,?,?,?,?,?)
+            expiry_date,supplier_id,unit_cost,warehouse_id)
+          VALUES(?,?,?,?,?,?,?,?)
         `).run(line.product_id,line.batch_number,line.quantity_received,line.quantity_received,
-          line.expiry_date,po.supplier_id,line.unit_cost);
+          line.expiry_date,po.supplier_id,line.unit_cost,warehouseId);
       }
       db.prepare('UPDATE products SET quantity=quantity+?,updated_at=CURRENT_TIMESTAMP WHERE id=?')
         .run(line.quantity_received, line.product_id);
