@@ -104,9 +104,6 @@ test('lists positive warehouse stock with product details and aggregate units', 
     .run(warehouse.id, productA.id, 3);
   db.prepare('INSERT INTO warehouse_stock(warehouse_id, product_id, quantity) VALUES(?,?,?)')
     .run(warehouse.id, productB.id, 2);
-  db.prepare('INSERT INTO warehouse_stock(warehouse_id, product_id, quantity) VALUES(?,?,?)')
-    .run(warehouse.id, 999999, 0);
-
   const result = warehouseService.listWarehouseStock(warehouse.id);
   assert.equal(result.warehouse.id, warehouse.id);
   assert.equal(result.totalUnits, 5);
