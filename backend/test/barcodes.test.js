@@ -23,7 +23,7 @@ test('barcode codes are globally unique and symbology checksums are validated',(
  barcodeService.createBarcode({product_id:p.id,code:'DUPLICATE-1',symbology:'CODE128'});
  assert.throws(()=>barcodeService.createBarcode({product_id:p.id,code:'DUPLICATE-1',symbology:'QR'}),ConflictError);
  assert.throws(()=>barcodeService.createBarcode({product_id:p.id,code:'1234567890123',symbology:'EAN13'}),ValidationError);
- assert.throws(()=>barcodeService.createBarcode({product_id:p.id,code:'123456789012',symbology:'UPC_A'}),ValidationError);
+ assert.throws(()=>barcodeService.createBarcode({product_id:p.id,code:'123456789013',symbology:'UPC_A'}),ValidationError);
  assert.throws(()=>barcodeService.createBarcode({product_id:p.id,code:'X',symbology:'CODE128'}),ValidationError);
 });
 test('barcode deletion and unknown lookups return explicit outcomes',()=>{
