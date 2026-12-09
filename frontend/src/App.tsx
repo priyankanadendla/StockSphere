@@ -17,7 +17,7 @@ export default function App(){
   try {const [p,s,d,c]=await Promise.all([api('/products?q='+encodeURIComponent(query)),api('/suppliers'),api('/dashboard'),api('/categories')]);setProducts(p.products);setSuppliers(s.suppliers);setStats(d.stats);setCategories(c.categories);}
   catch(e:any){setError(e.message)}
  }
- useEffect(()=>{if(logged)load()},[logged,query]);
+ useEffect(()=>{if(logged)load()},[logged,query,page]);
  async function login(e:any){e.preventDefault();setBusy(true);setError('');try{const d=await api('/auth/login',{method:'POST',body:JSON.stringify({email:e.target.email.value,password:e.target.password.value})});localStorage.setItem('stocksphere_token',d.token);setUser(d.user.name);setLogged(true)}catch(e:any){setError(e.message)}finally{setBusy(false)}}
  function logout(){localStorage.removeItem('stocksphere_token');setLogged(false);setUser('')}
  function openProduct(p?:Product){setEditing(p||null);setForm(p?{...p}:{sku:'',name:'',category:'General',description:'',quantity:0,reorder_level:5,unit_price:0,supplier_id:''});setModal('product')}
