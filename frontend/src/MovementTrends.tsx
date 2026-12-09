@@ -37,7 +37,6 @@ export default function MovementTrends({onError}:{onError:(message:string)=>void
  useEffect(()=>{api('/products?page=1&pageSize=100').then(result=>setProducts(result.products||[])).catch((e:any)=>onError(e.message))},[]);
  useEffect(()=>{load()},[period]);
  const maxUnits=useMemo(()=>Math.max(1,...(data?.trends||[]).flatMap(item=>[item.units_in,item.units_out])),[data]);
- const maxMovements=Math.max(1,...(data?.trends||[]).map(item=>item.movement_count));
  return <div className="purchase-workspace">
   <section className="panel">
    <div className="panel-head"><div><h2>Stock movement trends</h2><p className="muted">Compare incoming and outgoing stock across time periods.</p></div><button className="secondary" onClick={load} disabled={busy}>{busy?'Loading...':'Apply filters'}</button></div>
