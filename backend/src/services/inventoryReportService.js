@@ -49,7 +49,7 @@ function getStockAging(options = {}) {
       CAST(julianday('now')-julianday(date(b.received_at)) AS INTEGER) AS age_days
     FROM product_batches b JOIN products p ON p.id=b.product_id
     LEFT JOIN suppliers s ON s.id=p.supplier_id
-    ${where} AND b.quantity_available>0
+    ${where ? where + ' AND ' : 'WHERE '}b.quantity_available>0
     ORDER BY age_days DESC,p.name,b.batch_number
   `.all(params);
   const aging=rows.map(row=>({...row,age_bucket:row.age_days<=30?'0-30 days':row.age_days<=60?'31-60 days':row.age_days<=90?'61-90 days':'90+ days'}));
