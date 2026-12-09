@@ -32,6 +32,8 @@ const adjustmentReasonsRoutes = require('./adjustmentreasonsRoutes');
 
 const inventoryDisposalsRoutes = require('./inventorydisposalsRoutes');
 
+const supplierInteractionsRoutes = require('./supplierInteractionsRoutes');
+
 const router = express.Router();
 
 // Public routes
@@ -66,5 +68,7 @@ router.use('/purchase-approvals', purchaseApprovalsRoutes);
 router.use('/adjustment-reasons', adjustmentReasonsRoutes);
 
 router.use('/inventory-disposals', inventoryDisposalsRoutes);
+
+router.use('/supplier-interactions', supplierInteractionsRoutes);
 
 module.exports = router;
