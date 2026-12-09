@@ -66,3 +66,9 @@
 .grn-input.qty{width:78px}
 .grn-notes{margin-top:16px;max-width:600px}
 @media(max-width:900px){.grn-input{width:105px}.grn-input.qty{width:68px}}
+
+
+/* Configurable low-stock alerts */
+.alert-rule-form{display:grid;grid-template-columns:minmax(220px,1.5fr) minmax(180px,1fr) auto;gap:12px;align-items:end;padding:16px;margin:4px 0 18px;background:#f8f9fc;border:1px solid #edf0f5;border-radius:8px}
+.alert-rule-form input,.alert-rule-form select{border:1px solid #dfe5ed;border-radius:6px;padding:10px;font-size:12px;background:#fff;color:#263448}
+@media(max-width:720px){.alert-rule-form{grid-template-columns:1fr}.alert-rule-form button{width:100%}}
