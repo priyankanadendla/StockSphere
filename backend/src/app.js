@@ -4,10 +4,14 @@ const cors = require('cors');
 const { getEnvConfig } = require('./config/env');
 const apiRoutes = require('./routes');
 const { notFoundHandler, errorHandler } = require('./middleware/errorHandler');
+const { securityHeaders } = require('./middleware/security');
 
 function createApp() {
   const { clientOrigin } = getEnvConfig();
   const app = express();
+
+  app.disable('x-powered-by');
+  app.use(securityHeaders);
 
   app.use(cors({
     origin: clientOrigin
