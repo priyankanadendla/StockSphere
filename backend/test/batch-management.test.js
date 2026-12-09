@@ -17,6 +17,12 @@ function dateOffset(days) {
   date.setUTCDate(date.getUTCDate() + days);
   return date.toISOString().slice(0,10);
 }
+function insertAlreadyExpiredBatch(productId, batchNumber, quantity) {
+  const result = db.prepare(`INSERT INTO product_batches(product_id,batch_number,quantity_received,quantity_available,expiry_date) VALUES(?,?,?,?,?)`)
+    .run(productId,batchNumber,quantity,quantity,dateOffset(-3));
+  db.prepare('UPDATE products SET quantity=quantity+? WHERE id=?').run(quantity,productId);
+  return Number(result.lastInsertRowid);
+}
 
 test('batch receipt, issue and disposal keep aggregate product stock and movement ledger aligned', () => {
   const suffix = `${Date.now()}-${process.pid}`;
@@ -45,7 +51,7 @@ test('batch receipt, issue and disposal keep aggregate product stock and movemen
 test('expiry filters distinguish expired, expiring soon, active and unknown batches', () => {
   const suffix = `${Date.now()}-${process.pid}`;
   const product = createProduct(`EXPIRY-${suffix}`, 0);
-  batchService.receiveBatch({product_id:product.id,batch_number:'LOT-OLD',quantity:2,expiry_date:dateOffset(-3)});
+  insertAlreadyExpiredBatch(product.id,'LOT-OLD',2);
   batchService.receiveBatch({product_id:product.id,batch_number:'LOT-SOON',quantity:3,expiry_date:dateOffset(10)});
   batchService.receiveBatch({product_id:product.id,batch_number:'LOT-LATER',quantity:4,expiry_date:dateOffset(90)});
   const expired = batchService.listBatches({status:'EXPIRED'}).batches;
@@ -61,11 +67,11 @@ test('expiry filters distinguish expired, expiring soon, active and unknown batc
 test('expired batches cannot be issued and only expired stock can be disposed as expired', () => {
   const suffix = `${Date.now()}-${process.pid}`;
   const product = createProduct(`EXPIRED-${suffix}`, 0);
-  const expired = batchService.receiveBatch({product_id:product.id,batch_number:'LOT-EXPIRED',quantity:5,expiry_date:dateOffset(-1)});
-  assert.throws(()=>batchService.issueBatch(expired.id,{quantity:1}),ConflictError);
-  assert.throws(()=>batchService.disposeBatch(expired.id,{quantity:1,reason:'EXPIRED'}),ConflictError);
-  assert.throws(()=>batchService.disposeBatch(expired.id,{quantity:6,reason:'DAMAGED'}),ValidationError);
-  const disposed = batchService.disposeBatch(expired.id,{quantity:5,reason:'EXPIRED'});
+  const expiredId = insertAlreadyExpiredBatch(product.id,'LOT-EXPIRED',5);
+  assert.throws(()=>batchService.issueBatch(expiredId,{quantity:1}),ConflictError);
+  assert.throws(()=>batchService.disposeBatch(expiredId,{quantity:1,reason:'EXPIRED'}),ConflictError);
+  assert.throws(()=>batchService.disposeBatch(expiredId,{quantity:6,reason:'DAMAGED'}),ValidationError);
+  const disposed = batchService.disposeBatch(expiredId,{quantity:5,reason:'EXPIRED'});
   assert.equal(disposed.quantity_available,0);
   assert.equal(db.prepare('SELECT quantity FROM products WHERE id=?').get(product.id).quantity,0);
 });
