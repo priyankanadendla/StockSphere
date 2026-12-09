@@ -76,7 +76,7 @@ function createProduct(payload = {}) {
     throw new ValidationError('SKU and product name are required');
   }
 
-  if (![quantity, reorder_level, unit_price].every(
+  if (!Number.isSafeInteger(Number(quantity)) || ![quantity, reorder_level, unit_price].every(
     (v) => Number.isFinite(Number(v)) && Number(v) >= 0
   )) {
     throw new ValidationError(
@@ -153,6 +153,7 @@ function updateProduct(rawId, payload = {}) {
   if (
     !sku ||
     !name ||
+    !Number.isSafeInteger(quantity) ||
     ![quantity, reorder, price].every((v) => Number.isFinite(v) && v >= 0)
   ) {
     throw new ValidationError('Invalid product fields');
