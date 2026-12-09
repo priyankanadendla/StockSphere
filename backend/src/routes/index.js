@@ -16,6 +16,7 @@ const batchRoutes = require('./batchRoutes');
 const purchaseOrderRoutes = require('./purchaseOrderRoutes');
 const lowStockAlertRoutes = require('./lowStockAlertRoutes');
 const goodsReceiptRoutes = require('./goodsReceiptRoutes');
+const lowStockAlertRoutes = require('./lowStockAlertRoutes');
 
 const router = express.Router();
 
@@ -36,5 +37,6 @@ router.use('/batches', batchRoutes);
 router.use('/purchase-orders', purchaseOrderRoutes);
 router.use('/low-stock-alerts', lowStockAlertRoutes);
 router.use('/goods-receipts', goodsReceiptRoutes);
+router.use('/low-stock-alerts', lowStockAlertRoutes);
 
 module.exports = router;
