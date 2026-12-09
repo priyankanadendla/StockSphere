@@ -113,10 +113,11 @@ function receiveAgainstPurchaseOrder(rawId, payload = {}, userId = null) {
       }
       db.prepare('UPDATE products SET quantity=quantity+?,updated_at=CURRENT_TIMESTAMP WHERE id=?')
         .run(line.quantity_received, line.product_id);
-      db.prepare('INSERT INTO stock_movements(product_id,change_amount,reason,note) VALUES(?,?,?,?,?)'.replace('?,?,?,?,?','?,?,?,?'))
+      db.prepare('INSERT INTO stock_movements(product_id,change_amount,reason,note) VALUES(?,?,?,?)')
         .run(line.product_id,line.quantity_received,'Goods receipt',`${receiptNumber} · ${line.batch_number}`);
-      db.prepare('UPDATE purchase_order_items SET quantity_received=quantity_received+? WHERE id=?')
-        .run(line.quantity_received,line.id);
+      const receivedUpdate = db.prepare('UPDATE purchase_order_items SET quantity_received=quantity_received+? WHERE id=? AND quantity_received+?<=quantity_ordered')
+        .run(line.quantity_received,line.id,line.quantity_received);
+      if (receivedUpdate.changes !== 1) throw new ConflictError('The purchase order line no longer has enough outstanding quantity');
       insertReceiptItem.run(receiptId,line.id,line.product_id,line.product_sku,line.product_name,
         line.batch_number,line.expiry_date,line.quantity_received,line.unit_cost);
     }
