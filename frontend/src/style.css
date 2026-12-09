@@ -66,3 +66,9 @@
 .grn-input.qty{width:78px}
 .grn-notes{margin-top:16px;max-width:600px}
 @media(max-width:900px){.grn-input{width:105px}.grn-input.qty{width:68px}}
+
+
+/* Inventory valuation and stock aging reports */
+.inventory-report-filters{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0 18px}
+.inventory-report-filters input,.inventory-report-filters select{border:1px solid #dfe5ed;border-radius:6px;padding:9px;background:#fff;color:#263448}
+@media(max-width:650px){.inventory-report-filters{grid-template-columns:1fr}}
