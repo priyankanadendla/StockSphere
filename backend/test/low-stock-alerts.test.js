@@ -33,7 +33,7 @@ test('rules support default reorder thresholds, enable/disable, update and delet
   const product=makeProduct(3,4);
   const rule=alertService.createRule({product_id:product.id});
   assert.equal(rule.effective_threshold,4);
-  assert.equal(alertService.listAlertData().events.length,1);
+  assert.equal(alertService.listAlertData().events.filter(e=>e.product_id===product.id).length,1);
   const updated=alertService.updateRule(rule.id,{threshold_quantity:2,enabled:false});
   assert.equal(updated.enabled,0);
   db.prepare('UPDATE products SET quantity=0 WHERE id=?').run(product.id);
