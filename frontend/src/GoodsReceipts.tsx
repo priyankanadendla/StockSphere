@@ -1,19 +1,20 @@
 import {useEffect,useState} from 'react';
 import {api} from './api';
 
+type Warehouse={id:number;name:string;code:string};
 type Order={id:number;po_number:string;supplier_name:string;status:string;items?:any[]};
 type ReceiptLine={purchase_order_item_id:number;quantity_received:number;batch_number:string;expiry_date:string};
 const money=(n:number)=>new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR',maximumFractionDigits:2}).format(n);
 
 export default function GoodsReceipts({onNotice,onError}:{onNotice:(s:string)=>void;onError:(s:string)=>void}){
- const [orders,setOrders]=useState<Order[]>([]),[receipts,setReceipts]=useState<any[]>([]);
- const [selectedId,setSelectedId]=useState(''),[selected,setSelected]=useState<Order|null>(null);
+ const [orders,setOrders]=useState<Order[]>([]),[receipts,setReceipts]=useState<any[]>([]),[warehouses,setWarehouses]=useState<Warehouse[]>([]);
+ const [selectedId,setSelectedId]=useState(''),[selected,setSelected]=useState<Order|null>(null),[warehouseId,setWarehouseId]=useState('1');
  const [lines,setLines]=useState<ReceiptLine[]>([]),[notes,setNotes]=useState(''),[busy,setBusy]=useState(false);
  async function load(){
   try{
-   const [o,r]=await Promise.all([api('/purchase-orders'),api('/goods-receipts')]);
+   const [o,r,w]=await Promise.all([api('/purchase-orders'),api('/goods-receipts'),api('/warehouses')]);
    setOrders(o.purchaseOrders.filter((x:Order)=>['SENT','PARTIALLY_RECEIVED'].includes(x.status)));
-   setReceipts(r.goodsReceipts);
+   setReceipts(r.goodsReceipts);setWarehouses(w.warehouses);
   }catch(e:any){onError(e.message)}
  }
  useEffect(()=>{load()},[]);
@@ -37,7 +38,7 @@ export default function GoodsReceipts({onNotice,onError}:{onNotice:(s:string)=>v
   if(!items.length){onError('Enter at least one received quantity');return}
   setBusy(true);
   try{
-   const result=await api('/goods-receipts/purchase-orders/'+selected.id+'/receive',{method:'POST',body:JSON.stringify({notes,items})});
+   const result=await api('/goods-receipts/purchase-orders/'+selected.id+'/receive',{method:'POST',body:JSON.stringify({notes,items,warehouse_id:Number(warehouseId)})});
    onNotice('Goods receipt '+result.goodsReceipt.receipt_number+' recorded successfully');
    setNotes('');await load();await choose(selected.id.toString());
   }catch(e:any){onError(e.message)}finally{setBusy(false)}
@@ -52,6 +53,7 @@ export default function GoodsReceipts({onNotice,onError}:{onNotice:(s:string)=>v
    <label className="field">Purchase order<select value={selectedId} onChange={e=>choose(e.target.value)}><option value="">Choose an outstanding purchase order</option>{orders.map(o=><option key={o.id} value={o.id}>{o.po_number} — {o.supplier_name} ({o.status.replace('_',' ')})</option>)}</select></label>
    {selected&&<form onSubmit={receive}>
     <div className="grn-order-meta"><b>{selected.po_number}</b><span>{selected.supplier_name}</span><span>{selected.status.replace('_',' ')}</span></div>
+    <label className="field grn-warehouse">Receiving warehouse<select value={warehouseId} onChange={e=>setWarehouseId(e.target.value)}>{warehouses.map(w=><option key={w.id} value={w.id}>{w.name} ({w.code})</option>)}</select></label>
     <div className="table-wrap"><table><thead><tr><th>PRODUCT</th><th>ORDERED</th><th>RECEIVED</th><th>OUTSTANDING</th><th>THIS DELIVERY</th><th>BATCH NUMBER</th><th>EXPIRY (OPTIONAL)</th></tr></thead><tbody>
      {(selected.items||[]).map((item:any,index:number)=>{
       const lineIndex=lines.findIndex(x=>x.purchase_order_item_id===item.id);
