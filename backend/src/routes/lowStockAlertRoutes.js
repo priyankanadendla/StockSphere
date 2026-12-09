@@ -1,0 +1,11 @@
+const express = require('express');
+const asyncHandler = require('../utils/asyncHandler');
+const controller = require('../controllers/lowStockAlertController');
+const router = express.Router();
+router.get('/', asyncHandler(controller.list));
+router.post('/evaluate', asyncHandler(controller.evaluate));
+router.post('/rules', asyncHandler(controller.create));
+router.put('/rules/:id', asyncHandler(controller.update));
+router.delete('/rules/:id', asyncHandler(controller.remove));
+router.post('/events/:id/acknowledge', asyncHandler(controller.acknowledge));
+module.exports = router;
