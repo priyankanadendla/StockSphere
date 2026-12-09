@@ -25,6 +25,7 @@ INSERT OR IGNORE INTO product_batches(
   product_id, batch_number, quantity_received, quantity_available,
   expiry_date, unit_cost, received_at
 )
-SELECT id, 'LEGACY-' || sku, CASE WHEN quantity > 0 THEN quantity ELSE 1 END,
+SELECT id, 'LEGACY-' || sku, quantity,
   quantity, NULL, unit_price, created_at
-FROM products;
+FROM products
+WHERE quantity > 0;
