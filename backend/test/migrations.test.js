@@ -210,6 +210,7 @@ test('seedDatabase is idempotent and preserves existing custom records', () => {
     assert.equal(db.prepare('SELECT COUNT(*) AS n FROM users').get().n, 1);
     assert.equal(db.prepare('SELECT COUNT(*) AS n FROM suppliers').get().n, 2);
     assert.equal(db.prepare('SELECT COUNT(*) AS n FROM products').get().n, 3);
+    assert.equal(db.prepare('SELECT COUNT(*) AS n FROM categories').get().n, 3);
 
     const second = seedDatabase(db);
     assert.deepEqual(second, { seededAdmin: false, seededCatalog: false });
