@@ -98,3 +98,13 @@
 .audit-filters input,.audit-filters select{border:1px solid #dfe5ed;border-radius:6px;padding:9px;background:#fff;color:#263448}
 .audit-json{display:block;max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:10px;color:#667085}
 @media(max-width:650px){.audit-filters{grid-template-columns:1fr}}
+
+
+/* Multi-warehouse register */
+.warehouse-form{display:grid;grid-template-columns:1.2fr .7fr 1.5fr auto;gap:12px;align-items:end}
+.warehouse-form input{border:1px solid #dfe5ed;border-radius:6px;padding:10px;background:#fff;color:#263448}
+.warehouse-inactive{display:flex;align-items:center;gap:7px;font-size:11px;color:#667085}
+.grn-warehouse{max-width:360px;margin:14px 0}
+.grn-warehouse select{border:1px solid #dfe5ed;border-radius:6px;padding:9px;background:#fff;color:#263448}
+@media(max-width:900px){.warehouse-form{grid-template-columns:1fr 1fr}.warehouse-form button{width:100%}}
+@media(max-width:600px){.warehouse-form{grid-template-columns:1fr}}
