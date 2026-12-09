@@ -6,6 +6,7 @@ const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const db = require('../src/db');
 const service = require('../src/services/cycleCountService');
+const productService = require('../src/services/productService');
 const { ValidationError, ConflictError } = require('../src/utils/errors');
 
 function createProduct(sku, quantity) {
@@ -35,7 +36,7 @@ test('cycle count snapshots stock, records physical counts, and reconciles with 
   assert.equal(counted.items.find((item) => item.product_id === firstId).variance, -3);
 
   // A separate stock movement after the snapshot must be preserved in the reconciliation delta.
-  db.prepare('UPDATE products SET quantity=quantity+2 WHERE id=?').run(firstId);
+  productService.adjustStock(firstId, { change_amount: 2, reason: 'Restock' });
   const reconciled = service.reconcileCycleCount(created.id);
   assert.equal(reconciled.status, 'RECONCILED');
   assert.equal(reconciled.adjustedItems, 1);
