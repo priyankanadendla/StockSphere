@@ -3,6 +3,7 @@ const batchStockLedger = require('./batchStockLedger');
 const {
   ValidationError,
   NotFoundError,
+  ConflictError,
   mapDatabaseError
 } = require('../utils/errors');
 
@@ -210,7 +211,10 @@ function updateProduct(rawId, payload = {}) {
 }
 
 function deleteProduct(rawId) {
-  const result = db.prepare('DELETE FROM products WHERE id=?').run(Number(rawId));
+  const id = Number(rawId);
+  const hasBatches = db.prepare('SELECT 1 FROM product_batches WHERE product_id=? LIMIT 1').get(id);
+  if (hasBatches) throw new ConflictError('Products with batch history cannot be deleted; deplete or archive the product instead');
+  const result = db.prepare('DELETE FROM products WHERE id=?').run(id);
 
   if (!result.changes) {
     throw new NotFoundError('Product not found');
