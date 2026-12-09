@@ -1,5 +1,6 @@
 
-require('dotenv').config();
+const path = require('path');
+require('dotenv').config({ path: path.resolve(__dirname, '../.env') });
 
 const express = require('express');
 const cors = require('cors');
@@ -479,6 +480,13 @@ app.delete('/api/suppliers/:id', (req, res) => {
   });
 });
 
+// JSON 404 handler for unknown API routes
+app.use('/api', (req, res) => {
+  res.status(404).json({
+    message: 'API endpoint not found'
+  });
+});
+
 // Central error handler
 app.use((err, req, res, next) => {
   console.error(err);
@@ -494,8 +502,10 @@ app.use((err, req, res, next) => {
 
 const port = Number(process.env.PORT || 4000);
 
-app.listen(port, () => {
-  console.log(`StockSphere API running at http://localhost:${port}`);
-});
+if (require.main === module) {
+  app.listen(port, () => {
+    console.log(`StockSphere API running at http://localhost:${port}`);
+  });
+}
 
 module.exports = app;

@@ -14,14 +14,28 @@ A working full-stack starter application with product, supplier and stock manage
    npm install -w backend
    npm install -w frontend
    ```
-3. Start both applications:
+3. Configure environment files (optional for local defaults):
+   - Copy `backend/.env.example` to `backend/.env` and set a strong 32+ character `JWT_SECRET` (and `CLIENT_ORIGIN` if needed).
+   - Copy `frontend/.env.example` to `frontend/.env` if overriding the default `/api` Vite dev proxy target (`VITE_API_URL`).
+4. Start both applications:
    ```bash
    npm run dev
    ```
-4. Open http://localhost:5173
+5. Open http://localhost:5173
 
 Backend API: http://localhost:4000/api  
 Health check: http://localhost:4000/api/health
+
+## Verification
+- Backend tests:
+  ```bash
+  npm test -w backend
+  ```
+- Frontend typecheck & production build:
+  ```bash
+  npm exec -w frontend -- tsc --noEmit
+  npm run build
+  ```
 
 ## Demo login
 - Email: `admin@stocksphere.local`
