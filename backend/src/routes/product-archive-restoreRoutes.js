@@ -1,0 +1,1 @@
+const express=require('express');const asyncHandler=require('../utils/asyncHandler');const s=require('../services/product-archive-restoreService');const r=express.Router();r.get('/',asyncHandler((q,p)=>p.json(s.list())));r.patch('/:id/archive',asyncHandler((q,p)=>p.json({item:s.setArchived(q.params.id,q.body?.archived,q.body?.reason)})));module.exports=r;
