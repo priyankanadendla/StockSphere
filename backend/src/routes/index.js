@@ -10,6 +10,7 @@ const dashboardRoutes = require('./dashboardRoutes');
 const productRoutes = require('./productRoutes');
 const movementRoutes = require('./movementRoutes');
 const supplierRoutes = require('./supplierRoutes');
+const categoryRoutes = require('./categoryRoutes');
 
 const router = express.Router();
 
@@ -24,5 +25,6 @@ router.use('/dashboard', dashboardRoutes);
 router.use('/products', productRoutes);
 router.use('/movements', movementRoutes);
 router.use('/suppliers', supplierRoutes);
+router.use('/categories', categoryRoutes);
 
 module.exports = router;

@@ -116,3 +116,8 @@ Existing merged PR: **PR #1** (`feature/owner-auth-security`) — Authentication
 | #99 | 20. Testing & Release | Performance Profiling, DB Indexing & Frontend Bundle Optimization | — | Planned |
 | #100 | 20. Testing & Release | OpenAPI 3.1 Documentation & Architecture Runbooks | — | Planned |
 | #101 | 20. Testing & Release | Dockerization, GitHub Actions CI/CD & Production Hardening | — | Planned |
+
+
+## Batch 1 implementation status
+
+- [x] Product Categories Management — branch `feature/product-category-management`; normalized categories table, legacy category backfill, protected CRUD API, product category selector, management screen, and service tests.
