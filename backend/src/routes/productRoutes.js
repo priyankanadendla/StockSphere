@@ -1,5 +1,6 @@
 const express = require('express');
 const productController = require('../controllers/productController');
+const productImportController = require('../controllers/productImportController');
 const asyncHandler = require('../utils/asyncHandler');
 const { validateBody } = require('../middleware/validate');
 
@@ -17,6 +18,7 @@ const productRules = {
 };
 
 router.get('/', asyncHandler(productController.listProducts));
+router.post('/import', asyncHandler(productImportController.importProducts));
 router.post('/', validateBody(productRules), asyncHandler(productController.createProduct));
 router.put('/:id', validateBody(productRules), asyncHandler(productController.updateProduct));
 router.delete('/:id', asyncHandler(productController.deleteProduct));
