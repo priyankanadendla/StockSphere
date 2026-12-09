@@ -90,8 +90,6 @@ function importProductsCsv(csvText) {
       if (!sku || !name) throw new Error(`Row ${rowNumber}: sku and name are required`);
       if (sku.length > 80 || name.length > 160) throw new Error(`Row ${rowNumber}: sku or name exceeds its maximum length`);
       if (seenSkus.has(sku)) throw new Error(`Row ${rowNumber}: duplicate SKU in this file (${sku})`);
-      seenSkus.add(sku);
-
       const quantity = parseNumber(record.quantity, 'quantity', rowNumber, 0, true);
       const reorderLevel = parseNumber(record.reorder_level, 'reorder_level', rowNumber, 5, true);
       const unitPrice = parseNumber(record.unit_price, 'unit_price', rowNumber, 0);
@@ -101,6 +99,7 @@ function importProductsCsv(csvText) {
       }
       if ((record.category || 'General').length > 100) throw new Error(`Row ${rowNumber}: category exceeds 100 characters`);
       if ((record.description || '').length > 2000) throw new Error(`Row ${rowNumber}: description exceeds 2000 characters`);
+      seenSkus.add(sku);
       accepted.push({
         rowNumber, sku, name,
         category: record.category || 'General',
