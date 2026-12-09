@@ -1,4 +1,5 @@
 const db = require('../db');
+const batchStockLedger = require('./batchStockLedger');
 const {
   ValidationError,
   NotFoundError,
@@ -101,6 +102,7 @@ function createProduct(payload = {}) {
     );
 
     if (Number(quantity) > 0) {
+      batchStockLedger.recordStockIncrease(Number(result.lastInsertRowid), Number(quantity), 'LEGACY-INITIAL');
       db.prepare(`
         INSERT INTO stock_movements(
           product_id,change_amount,reason,note
@@ -177,6 +179,7 @@ function updateProduct(rawId, payload = {}) {
     const delta = quantity - old.quantity;
 
     if (delta) {
+      batchStockLedger.applyStockDelta(id, delta);
       db.prepare(`
         INSERT INTO stock_movements(
           product_id,change_amount,reason,note
@@ -236,6 +239,7 @@ function adjustStock(rawId, payload = {}) {
   }
 
   const runAdjust = db.transaction(() => {
+    batchStockLedger.applyStockDelta(id, amount);
     db.prepare(`
       UPDATE products
       SET quantity=quantity+?,updated_at=CURRENT_TIMESTAMP
