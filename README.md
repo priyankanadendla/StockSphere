@@ -17,11 +17,17 @@ A working full-stack starter application with product, supplier and stock manage
 3. Configure environment files (optional for local defaults):
    - Copy `backend/.env.example` to `backend/.env` and set a strong 32+ character `JWT_SECRET` (and `CLIENT_ORIGIN` if needed).
    - Copy `frontend/.env.example` to `frontend/.env` if overriding the default `/api` Vite dev proxy target (`VITE_API_URL`).
-4. Start both applications:
+4. Run database migrations and seed development/demo data (first-time setup):
+   ```bash
+   npm run migrate -w backend
+   npm run seed -w backend
+   ```
+   To inspect migration status: `npm run migrate:status -w backend` (set `DB_PATH` to target a custom SQLite file).
+5. Start both applications:
    ```bash
    npm run dev
    ```
-5. Open http://localhost:5173
+6. Open http://localhost:5173
 
 Backend API: http://localhost:4000/api  
 Health check: http://localhost:4000/api/health
@@ -43,10 +49,10 @@ Health check: http://localhost:4000/api/health
 - Email: `admin@stocksphere.local`
 - Password: `Admin123!`
 
-The SQLite database is created automatically at `backend/data/stocksphere.db` and seeded on first launch.
+The SQLite database is stored at `backend/data/stocksphere.db` (override via `DB_PATH`), initialized via versioned SQL migrations in `backend/src/db/migrations/`, and populated for local development using `npm run seed -w backend`.
 
 ## Architecture
-- **Backend (`backend/src/`):** Layered Express architecture with `config/env.js`, `db.js`, `app.js`, `server.js`, `routes/`, `controllers/`, `services/`, `middleware/` (`auth.js`, `errorHandler.js`), and `utils/` (`errors.js`, `asyncHandler.js`).
+- **Backend (`backend/src/`):** Layered Express architecture with `config/env.js`, `db.js`, `db/` (`connection.js`, `migrator.js`, `migrate.js`, `seed.js`, `migrations/`), `app.js`, `server.js`, `routes/`, `controllers/`, `services/`, `middleware/` (`auth.js`, `errorHandler.js`), and `utils/` (`errors.js`, `asyncHandler.js`).
 - **Frontend (`frontend/src/`):** React + TypeScript + Vite SPA communicating via `/api` proxy.
 
 ## Features
