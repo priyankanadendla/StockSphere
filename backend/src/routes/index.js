@@ -23,9 +23,9 @@ const auditLogRoutes = require('./auditLogRoutes');
 const inventoryReportRoutes = require('./inventoryReportRoutes');
 const warehouseRoutes = require('./warehouseRoutes');
 const interWarehouseTransfersRoutes = require('./inter-warehouse-transfersRoutes');
-
 const stockReservationsRoutes = require('./stock-reservationsRoutes');
 const supplierReturnsRoutes = require('./supplier-returnsRoutes');
+const reorderRecommendationsRoutes = require('./reorder-recommendationsRoutes');
 
 const router = express.Router();
 
@@ -53,8 +53,8 @@ router.use('/audit-logs', auditLogRoutes);
 router.use('/reports', inventoryReportRoutes);
 router.use('/warehouses', warehouseRoutes);
 router.use('/warehouse-transfers', interWarehouseTransfersRoutes);
-
 router.use('/stock-reservations', stockReservationsRoutes);
 router.use('/supplier-returns', supplierReturnsRoutes);
+router.use('/reorder-recommendations', reorderRecommendationsRoutes);
 
 module.exports = router;

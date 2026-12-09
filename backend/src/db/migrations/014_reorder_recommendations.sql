@@ -1,0 +1,2 @@
+CREATE TABLE IF NOT EXISTS reorder_recommendations (id INTEGER PRIMARY KEY AUTOINCREMENT,product_id INTEGER NOT NULL REFERENCES products(id),suggested_quantity INTEGER NOT NULL CHECK(suggested_quantity>0),current_quantity INTEGER NOT NULL,reorder_level INTEGER NOT NULL,status TEXT NOT NULL DEFAULT 'OPEN' CHECK(status IN ('OPEN','ORDERED','DISMISSED')),generated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP);
+CREATE INDEX IF NOT EXISTS idx_reorder_recommendations_status ON reorder_recommendations(status);
