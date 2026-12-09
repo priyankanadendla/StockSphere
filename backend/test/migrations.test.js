@@ -185,7 +185,8 @@ test('initial baseline migration preserves existing database records without ove
     );
 
     const result = runMigrations(db);
-    assert.deepEqual(result.applied, ['001_initial_schema.sql']);
+    assert.deepEqual(result.applied, ['001_initial_schema.sql', '002_product_categories.sql']);
+    assert.equal(db.prepare('SELECT COUNT(*) AS n FROM categories WHERE name = ?').get('General').n, 1);
 
     assert.equal(db.prepare('SELECT COUNT(*) AS n FROM users').get().n, 1);
     assert.equal(
@@ -231,7 +232,7 @@ test('migrate and seed CLI scripts run cleanly against isolated DB_PATH', () => 
       env: { ...process.env, DB_PATH: dbFile },
       encoding: 'utf8'
     });
-    assert.match(migrateOut, /Applied: 1/);
+    assert.match(migrateOut, /Applied: 2/);
 
     const statusOut = execFileSync(process.execPath, ['src/db/migrate.js', '--status'], {
       cwd: backendDir,
