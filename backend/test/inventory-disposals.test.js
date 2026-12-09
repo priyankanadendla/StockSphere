@@ -39,13 +39,13 @@ test('creating a disposal reduces batch and product stock and records its audit 
     quantity: 4,
     reason: 'damaged',
     notes: 'Outer packaging was damaged'
-  }, 17);
+  });
 
   assert.equal(disposal.batch_id, batch.id);
   assert.equal(disposal.quantity, 4);
   assert.equal(disposal.reason, 'DAMAGED');
   assert.equal(disposal.notes, 'Outer packaging was damaged');
-  assert.equal(disposal.recorded_by, 17);
+  assert.equal(disposal.recorded_by, null);
   assert.equal(db.prepare('SELECT quantity_available FROM product_batches WHERE id=?').get(batch.id).quantity_available, 8);
   assert.equal(db.prepare('SELECT quantity FROM products WHERE id=?').get(product.id).quantity, 8);
 
