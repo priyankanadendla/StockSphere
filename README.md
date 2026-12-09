@@ -37,7 +37,9 @@ Health check: http://localhost:4000/api/health
   npm run build
   ```
 
-## Demo login
+## Demo login (Local Development Only)
+> **Local Development Only:** These seeded credentials are strictly for local development and testing—never use them in production environments.
+
 - Email: `admin@stocksphere.local`
 - Password: `Admin123!`
 
