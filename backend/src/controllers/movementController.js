@@ -1,10 +1,8 @@
 const movementService = require('../services/movementService');
 
 function listMovements(req, res) {
-  const movements = movementService.listMovements();
-  res.json({ movements });
+  const result = movementService.listMovements(req.query);
+  res.json(result);
 }
 
-module.exports = {
-  listMovements
-};
+module.exports = { listMovements };
