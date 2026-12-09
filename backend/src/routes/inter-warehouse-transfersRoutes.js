@@ -1,0 +1,1 @@
+const express=require('express');const asyncHandler=require('../utils/asyncHandler');const c=require('../controllers/inter-warehouse-transfersController');const router=express.Router();router.get('/',asyncHandler(c.list));router.post('/',asyncHandler(c.create));router.patch('/:id/status',asyncHandler(c.updateStatus));module.exports=router;
