@@ -53,6 +53,13 @@ function seedDatabase(db) {
       seededCatalog = true;
     }
 
+    db.exec(`
+      INSERT OR IGNORE INTO categories(name)
+      SELECT DISTINCT TRIM(category)
+      FROM products
+      WHERE category IS NOT NULL AND TRIM(category) <> '';
+    `);
+
     return { seededAdmin, seededCatalog };
   });
 
