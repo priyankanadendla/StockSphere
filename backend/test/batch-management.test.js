@@ -97,6 +97,12 @@ test('manual stock changes and cycle-count deltas remain represented in batch ba
   total = db.prepare('SELECT COALESCE(SUM(quantity_available),0) AS total FROM product_batches WHERE product_id=?').get(product.id).total;
   assert.equal(total, db.prepare('SELECT quantity FROM products WHERE id=?').get(product.id).quantity);
   assert.equal(total,10);
+  productService.updateProduct(product.id,{quantity:15});
+  total = db.prepare('SELECT COALESCE(SUM(quantity_available),0) AS total FROM product_batches WHERE product_id=?').get(product.id).total;
+  assert.equal(total,15);
+  productService.updateProduct(product.id,{quantity:7});
+  total = db.prepare('SELECT COALESCE(SUM(quantity_available),0) AS total FROM product_batches WHERE product_id=?').get(product.id).total;
+  assert.equal(total,7);
   assert.throws(()=>productService.adjustStock(product.id,{change_amount:-50,reason:'Invalid'}),ValidationError);
   assert.throws(()=>productService.updateProduct(product.id,{quantity:10.5}),ValidationError);
   assert.throws(()=>productService.deleteProduct(product.id),ConflictError);
