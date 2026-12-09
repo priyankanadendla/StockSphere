@@ -36,12 +36,12 @@ test('filters audit logs by actor, entity type and action text together', () => 
 });
 
 test('applies inclusive from and to date filters at day boundaries', () => {
-  const before = insertLog({ date: '2026-11-30 23:59:59' });
-  const start = insertLog({ date: '2026-12-01 00:00:00' });
-  const end = insertLog({ date: '2026-12-03 23:59:59' });
-  insertLog({ date: '2026-12-04 00:00:00' });
+  const before = insertLog({ entity: 'date-range', date: '2026-11-30 23:59:59' });
+  const start = insertLog({ entity: 'date-range', date: '2026-12-01 00:00:00' });
+  const end = insertLog({ entity: 'date-range', date: '2026-12-03 23:59:59' });
+  insertLog({ entity: 'date-range', date: '2026-12-04 00:00:00' });
 
-  const result = audit.listAuditLogs({ from: '2026-12-01', to: '2026-12-03', pageSize: 10 });
+  const result = audit.listAuditLogs({ entity_type: 'date-range', from: '2026-12-01', to: '2026-12-03', pageSize: 10 });
   const ids = result.items.map(item => item.id);
   assert.deepEqual(ids, [end, start]);
   assert.equal(ids.includes(before), false);
@@ -50,16 +50,16 @@ test('applies inclusive from and to date filters at day boundaries', () => {
 
 test('returns stable newest-first pages and accurate pagination metadata', () => {
   const ids = [
-    insertLog({ entityId: 'page-1' }),
-    insertLog({ entityId: 'page-2' }),
-    insertLog({ entityId: 'page-3' }),
-    insertLog({ entityId: 'page-4' }),
-    insertLog({ entityId: 'page-5' })
+    insertLog({ entity: 'pagination', entityId: 'page-1' }),
+    insertLog({ entity: 'pagination', entityId: 'page-2' }),
+    insertLog({ entity: 'pagination', entityId: 'page-3' }),
+    insertLog({ entity: 'pagination', entityId: 'page-4' }),
+    insertLog({ entity: 'pagination', entityId: 'page-5' })
   ];
 
-  const first = audit.listAuditLogs({ page: 1, pageSize: 2 });
-  const second = audit.listAuditLogs({ page: 2, pageSize: 2 });
-  const last = audit.listAuditLogs({ page: 3, pageSize: 2 });
+  const first = audit.listAuditLogs({ entity_type: 'pagination', page: 1, pageSize: 2 });
+  const second = audit.listAuditLogs({ entity_type: 'pagination', page: 2, pageSize: 2 });
+  const last = audit.listAuditLogs({ entity_type: 'pagination', page: 3, pageSize: 2 });
 
   assert.deepEqual(first.items.map(item => item.id), ids.slice(-2).reverse());
   assert.deepEqual(second.items.map(item => item.id), ids.slice(1, 3).reverse());
