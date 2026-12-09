@@ -98,4 +98,6 @@ test('manual stock changes and cycle-count deltas remain represented in batch ba
   assert.equal(total, db.prepare('SELECT quantity FROM products WHERE id=?').get(product.id).quantity);
   assert.equal(total,10);
   assert.throws(()=>productService.adjustStock(product.id,{change_amount:-50,reason:'Invalid'}),ValidationError);
+  assert.throws(()=>productService.updateProduct(product.id,{quantity:10.5}),ValidationError);
+  assert.throws(()=>productService.deleteProduct(product.id),ConflictError);
 });
