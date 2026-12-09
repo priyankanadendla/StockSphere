@@ -250,7 +250,7 @@ test('migrate and seed CLI scripts run cleanly against isolated DB_PATH', () => 
     });
     const migrationCount = fs
       .readdirSync(path.join(backendDir, 'src/db/migrations'))
-      .filter((name) => /^\\d+_.*\\.sql$/.test(name)).length;
+      .filter((name) => /^\d+_.*\.sql$/.test(name)).length;
     assert.match(migrateOut, new RegExp(`Applied: ${migrationCount}\\b`));
 
     const statusOut = execFileSync(process.execPath, ['src/db/migrate.js', '--status'], {
@@ -258,7 +258,7 @@ test('migrate and seed CLI scripts run cleanly against isolated DB_PATH', () => 
       env: { ...process.env, DB_PATH: dbFile },
       encoding: 'utf8'
     });
-    assert.match(statusOut, /Applied migrations \(9\)/);
+    assert.match(statusOut, new RegExp('Applied migrations \\(' + migrationCount + '\\)'));
     assert.match(statusOut, /001_initial_schema\.sql/);
     assert.match(statusOut, /002_product_categories\.sql/);
     assert.match(statusOut, /003_cycle_counts\.sql/);
