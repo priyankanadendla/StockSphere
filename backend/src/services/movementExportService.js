@@ -17,14 +17,14 @@ const COLUMNS = [
 function csvCell(value) {
   let text = value === null || value === undefined ? '' : String(value);
   // Prevent spreadsheet formula execution for untrusted text fields.
-  if (/^[\\s]*[=+@-]/.test(text)) text = "'" + text;
+  if (/^[\s]*[=+\-@]/.test(text)) text = "'" + text;
   return '"' + text.replace(/"/g, '""') + '"';
 }
 
 function exportMovements(options = {}) {
   const firstPage = movementService.listMovements({ ...options, page: 1, limit: 100 });
   if (firstPage.pagination.total > MAX_EXPORT_ROWS) {
-    throw new ValidationError(`Export is limited to ${MAX_EXPORT_ROWS} rows; narrow the date range or filters`);
+    throw new ValidationError(\`Export is limited to \${MAX_EXPORT_ROWS} rows; narrow the date range or filters\`);
   }
 
   const rows = [...firstPage.movements];
@@ -37,7 +37,7 @@ function exportMovements(options = {}) {
     COLUMNS.map(([, heading]) => csvCell(heading)).join(','),
     ...rows.map((row) => COLUMNS.map(([key]) => csvCell(row[key])).join(','))
   ];
-  return { csv: '\\uFEFF' + lines.join('\\r\\n'), count: rows.length };
+  return { csv: '\uFEFF' + lines.join('\r\n'), count: rows.length };
 }
 
 module.exports = { exportMovements, MAX_EXPORT_ROWS };
