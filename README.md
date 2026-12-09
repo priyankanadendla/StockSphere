@@ -45,6 +45,10 @@ Health check: http://localhost:4000/api/health
 
 The SQLite database is created automatically at `backend/data/stocksphere.db` and seeded on first launch.
 
+## Architecture
+- **Backend (`backend/src/`):** Layered Express architecture with `config/env.js`, `db.js`, `app.js`, `server.js`, `routes/`, `controllers/`, `services/`, `middleware/` (`auth.js`, `errorHandler.js`), and `utils/` (`errors.js`, `asyncHandler.js`).
+- **Frontend (`frontend/src/`):** React + TypeScript + Vite SPA communicating via `/api` proxy.
+
 ## Features
 - JWT authentication and protected API routes
 - Dashboard summary and low-stock indicators

@@ -7,17 +7,17 @@ Existing merged PR: **PR #1** (`feature/owner-auth-security`) — Authentication
 
 | Status | Count |
 | --- | --- |
-| Merged (Baseline) | 1 (PR #1) |
-| Ready for Review | 1 (PR #2) |
-| Planned | 99 (PR #3 – PR #101) |
+| Merged | 2 (PR #1 – PR #2) |
+| Ready for Review | 1 (PR #3) |
+| Planned | 98 (PR #4 – PR #101) |
 
 ## Pull Request Tracker
 
 | PR # | Module | Feature Name | Branch | Status |
 | --- | --- | --- | --- | --- |
 | #1 | Baseline | Authentication and Security | `feature/owner-auth-security` | Merged |
-| #2 | 1. Architecture & Security | Baseline Bug Fixes, TS Strictness & Git Hygiene | `feature/baseline-fixes-hygiene` | Ready for PR |
-| #3 | 1. Architecture & Security | Modular Backend Architecture & Error Handling Layer | — | Planned |
+| #2 | 1. Architecture & Security | Baseline Bug Fixes, TS Strictness & Git Hygiene | `feature/baseline-fixes-hygiene` | Merged |
+| #3 | 1. Architecture & Security | Modular Backend Architecture & Error Handling Layer | `feature/modular-backend-architecture` | Ready for PR |
 | #4 | 1. Architecture & Security | Versioned Database Migration Runner & Seed CLI | — | Planned |
 | #5 | 1. Architecture & Security | Security Hardening, Rate Limiting & Schema Validation | — | Planned |
 | #6 | 1. Architecture & Security | Frontend Modularization, Routing & Shared UI System | — | Planned |
