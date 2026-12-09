@@ -1,0 +1,2 @@
+CREATE TABLE IF NOT EXISTS inventory_disposals (id INTEGER PRIMARY KEY AUTOINCREMENT, batch_id INTEGER NOT NULL REFERENCES product_batches(id), quantity INTEGER NOT NULL CHECK(quantity>0), reason TEXT NOT NULL CHECK(reason IN ('EXPIRED','DAMAGED','RECALLED','OTHER')), notes TEXT NOT NULL DEFAULT '', recorded_by INTEGER REFERENCES users(id), created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP);
+CREATE INDEX IF NOT EXISTS idx_inventory_disposals_batch ON inventory_disposals(batch_id,created_at);
