@@ -76,5 +76,5 @@
 
 /* Supplier performance analytics */
 .supplier-analytics-filters{display:grid;grid-template-columns:repeat(3,minmax(150px,1fr));gap:12px;margin:12px 0 18px}
-.supplier-analytics-filters input{border:1px solid #dfe5ed;border-radius:6px;padding:9px;background:#fff;color:#263448}
+.supplier-analytics-filters input,.supplier-analytics-filters select{border:1px solid #dfe5ed;border-radius:6px;padding:9px;background:#fff;color:#263448}
 @media(max-width:650px){.supplier-analytics-filters{grid-template-columns:1fr}}
