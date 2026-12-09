@@ -1,6 +1,7 @@
 const express = require('express');
 const productController = require('../controllers/productController');
 const productImportController = require('../controllers/productImportController');
+const productPriceHistoryService = require('../services/productPriceHistoryService');
 const asyncHandler = require('../utils/asyncHandler');
 const { validateBody } = require('../middleware/validate');
 
@@ -18,6 +19,9 @@ const productRules = {
 };
 
 router.get('/', asyncHandler(productController.listProducts));
+router.get('/:id/price-history', asyncHandler((req, res) => {
+  res.json(productPriceHistoryService.list(req.params.id, req.query.limit ?? 50));
+}));
 router.post('/import', asyncHandler(productImportController.importProducts));
 router.post('/', validateBody(productRules), asyncHandler(productController.createProduct));
 router.put('/:id', validateBody(productRules), asyncHandler(productController.updateProduct));
