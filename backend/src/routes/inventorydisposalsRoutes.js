@@ -1,0 +1,1 @@
+const express=require('express');const asyncHandler=require('../utils/asyncHandler');const s=require('../services/inventoryDisposalsService');const r=express.Router();r.get('/',asyncHandler((q,p)=>p.json(s.list())));r.post('/',asyncHandler((q,p)=>p.status(201).json({disposal:s.create(q.body||{},q.user?.id||null)})));module.exports=r;
