@@ -13,3 +13,10 @@
 .pagination-controls button:disabled{opacity:.45;cursor:not-allowed}
 .page-indicator{font-size:13px;font-weight:600;white-space:nowrap}
 @media(max-width:640px){.pagination-bar{align-items:flex-start}.pagination-controls{width:100%;justify-content:space-between;gap:7px}.pagination-controls button{padding:8px}}
+
+
+/* Bulk product CSV import */
+.csv-import-button{display:inline-flex;align-items:center;justify-content:center;cursor:pointer;gap:7px}
+.csv-import-button input{display:none}
+.csv-report ul{margin:0;padding-left:20px;color:#596579;font-size:12px;line-height:1.8}
+.csv-report li{overflow-wrap:anywhere}
