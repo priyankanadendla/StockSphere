@@ -69,7 +69,8 @@ test('expired batches cannot be issued and only expired stock can be disposed as
   const product = createProduct(`EXPIRED-${suffix}`, 0);
   const expiredId = insertAlreadyExpiredBatch(product.id,'LOT-EXPIRED',5);
   assert.throws(()=>batchService.issueBatch(expiredId,{quantity:1}),ConflictError);
-  assert.throws(()=>batchService.disposeBatch(expiredId,{quantity:1,reason:'EXPIRED'}),ConflictError);
+  const fresh = batchService.receiveBatch({product_id:product.id,batch_number:'LOT-FRESH',quantity:2,expiry_date:dateOffset(30)});
+  assert.throws(()=>batchService.disposeBatch(fresh.id,{quantity:1,reason:'EXPIRED'}),ConflictError);
   assert.throws(()=>batchService.disposeBatch(expiredId,{quantity:6,reason:'DAMAGED'}),ValidationError);
   const disposed = batchService.disposeBatch(expiredId,{quantity:5,reason:'EXPIRED'});
   assert.equal(disposed.quantity_available,0);
