@@ -26,6 +26,6 @@ INSERT OR IGNORE INTO product_batches(
   expiry_date, unit_cost, received_at
 )
 SELECT id, 'LEGACY-' || sku, quantity,
-  quantity, NULL, unit_price, created_at
+  quantity, NULL, 0, created_at
 FROM products
 WHERE quantity > 0;
