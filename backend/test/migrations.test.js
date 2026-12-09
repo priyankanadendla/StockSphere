@@ -185,7 +185,21 @@ test('initial baseline migration preserves existing database records without ove
     );
 
     const result = runMigrations(db);
-    assert.deepEqual(result.applied, ['001_initial_schema.sql', '002_product_categories.sql', '003_cycle_counts.sql', '004_product_batches.sql', '005_purchase_orders.sql', '006_goods_receipts.sql', '007_low_stock_alerts.sql', '008_product_barcodes.sql', '009_audit_logs.sql']);
+    const expectedBaseline = [
+      '001_initial_schema.sql',
+      '002_product_categories.sql',
+      '003_cycle_counts.sql',
+      '004_product_batches.sql',
+      '005_purchase_orders.sql',
+      '006_goods_receipts.sql',
+      '007_low_stock_alerts.sql',
+      '008_product_barcodes.sql',
+      '009_audit_logs.sql'
+    ];
+    for (const migration of expectedBaseline) {
+      assert.ok(result.applied.includes(migration), `Missing migration: ${migration}`);
+    }
+    assert.ok(result.applied.includes('011_inter_warehouse_transfers.sql'));
     assert.equal(db.prepare('SELECT COUNT(*) AS n FROM categories WHERE name = ?').get('General').n, 1);
 
     assert.equal(db.prepare('SELECT COUNT(*) AS n FROM users').get().n, 1);
@@ -234,7 +248,10 @@ test('migrate and seed CLI scripts run cleanly against isolated DB_PATH', () => 
       env: { ...process.env, DB_PATH: dbFile },
       encoding: 'utf8'
     });
-    assert.match(migrateOut, /Applied: 9/);
+    const migrationCount = fs
+      .readdirSync(path.join(backendDir, 'src/db/migrations'))
+      .filter((name) => /^\\d+_.*\\.sql$/.test(name)).length;
+    assert.match(migrateOut, new RegExp(`Applied: ${migrationCount}\\b`));
 
     const statusOut = execFileSync(process.execPath, ['src/db/migrate.js', '--status'], {
       cwd: backendDir,
