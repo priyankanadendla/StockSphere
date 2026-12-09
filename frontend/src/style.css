@@ -91,3 +91,10 @@
 .barcode-primary input{width:auto}
 @media(max-width:1000px){.barcode-form{grid-template-columns:1fr 1fr}.barcode-primary{padding:0}}
 @media(max-width:600px){.barcode-form{grid-template-columns:1fr}.barcode-scan,.barcode-result{align-items:stretch;flex-direction:column}.barcode-scan button{width:100%}}
+
+
+/* Append-only audit activity viewer */
+.audit-filters{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0 18px}
+.audit-filters input,.audit-filters select{border:1px solid #dfe5ed;border-radius:6px;padding:9px;background:#fff;color:#263448}
+.audit-json{display:block;max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:10px;color:#667085}
+@media(max-width:650px){.audit-filters{grid-template-columns:1fr}}
