@@ -7,7 +7,7 @@ import PurchaseOrders from './PurchaseOrders';
 import GoodsReceipts from './GoodsReceipts';
 import LowStockAlerts from './LowStockAlerts';
 import SupplierAnalytics from './SupplierAnalytics';
-import {LayoutDashboard,Package,Truck,ArrowLeftRight,LogOut,Plus,Search,Boxes,AlertTriangle,IndianRupee,Trash2,Edit3,RefreshCw,Tags,ClipboardCheck,Layers,ClipboardList,ClipboardPlus,BellRing,ChartNoAxesCombined} from 'lucide-react';
+import {LayoutDashboard,Package,Truck,ArrowLeftRight,LogOut,Plus,Search,Boxes,AlertTriangle,IndianRupee,Trash2,Edit3,RefreshCw,Tags,ClipboardCheck,Layers,ClipboardList,ClipboardPlus,BellRing,ChartNoAxesCombined, Warehouse as WarehouseIcon} from 'lucide-react';
 
 type Product={id:number;sku:string;name:string;category:string;description:string;quantity:number;reorder_level:number;unit_price:number;supplier_id:number|null;supplier_name?:string};
 type Supplier={id:number;name:string;email:string;phone:string;company:string};
