@@ -5,9 +5,10 @@ const {test}=require('node:test');
 const assert=require('node:assert/strict');
 const audit=require('../src/services/auditLogService');
 const db=require('../src/db');
+const userId=Number(db.prepare('INSERT INTO users(name,email,password_hash) VALUES(?,?,?)').run('Audit Tester',`audit-${process.pid}@example.test`,'hash').lastInsertRowid);
 const {ValidationError}=require('../src/utils/errors');
 
-function record(overrides={}){return audit.recordHttpAction({method:'POST',originalUrl:'/api/products/42/adjust?x=1',path:'/products/42/adjust',baseUrl:'/products',route:{path:'/:id/adjust'},params:{id:'42'},user:{id:1,email:'admin@example.test'},body:{quantity:3,password:'secret',nested:{api_key:'hidden'}}},201,...overrides)}
+function record(overrides={}){const req={method:'POST',originalUrl:'/api/products/42/adjust?x=1',path:'/products/42/adjust',baseUrl:'/products',route:{path:'/:id/adjust'},params:{id:'42'},user:{id:userId,email:'audit@example.test'},body:{quantity:3,password:'secret',nested:{api_key:'hidden'}},...overrides};return audit.recordHttpAction(req,201)}
 test('audit log records successful mutations and redacts credential-like fields',()=>{
  const id=record();
  const row=db.prepare('SELECT * FROM audit_logs WHERE id=?').get(id);
