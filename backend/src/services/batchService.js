@@ -7,10 +7,11 @@ function isDate(value) {
 }
 function getBatchOrThrow(id) {
   const batch = db.prepare(`
-    SELECT b.*, p.sku, p.name AS product_name, s.name AS supplier_name
+    SELECT b.*, p.sku, p.name AS product_name, s.name AS supplier_name, w.name AS warehouse_name
     FROM product_batches b
     JOIN products p ON p.id=b.product_id
     LEFT JOIN suppliers s ON s.id=b.supplier_id
+    LEFT JOIN warehouses w ON w.id=b.warehouse_id
     WHERE b.id=?
   `).get(Number(id));
   if (!batch) throw new NotFoundError('Batch not found');
@@ -25,6 +26,12 @@ function listBatches(options = {}) {
   }
   const params = { days };
   const conditions = [];
+  if (options.warehouse_id !== undefined) {
+    const warehouseId = Number(options.warehouse_id);
+    if (!Number.isSafeInteger(warehouseId) || warehouseId <= 0) throw new ValidationError('Invalid warehouse_id');
+    conditions.push('b.warehouse_id=@warehouseId');
+    params.warehouseId = warehouseId;
+  }
   if (options.product_id !== undefined) {
     const productId = Number(options.product_id);
     if (!Number.isSafeInteger(productId) || productId <= 0) throw new ValidationError('Invalid product_id');
@@ -49,6 +56,7 @@ function listBatches(options = {}) {
     FROM product_batches b
     JOIN products p ON p.id=b.product_id
     LEFT JOIN suppliers s ON s.id=b.supplier_id
+    LEFT JOIN warehouses w ON w.id=b.warehouse_id
     ${where}
     ORDER BY CASE WHEN b.expiry_date IS NULL THEN 1 ELSE 0 END, b.expiry_date, p.name, b.batch_number
   `).all(params);
@@ -68,8 +76,10 @@ function receiveBatch(payload = {}) {
   const expiryDate = payload.expiry_date;
   const manufactureDate = payload.manufacture_date || null;
   const supplierId = payload.supplier_id ? Number(payload.supplier_id) : null;
+  const warehouseId = payload.warehouse_id === undefined ? 1 : Number(payload.warehouse_id);
   const unitCost = Number(payload.unit_cost ?? 0);
   if (!Number.isSafeInteger(productId) || productId <= 0) throw new ValidationError('A valid product_id is required');
+  if (!Number.isSafeInteger(warehouseId) || warehouseId <= 0 || !db.prepare('SELECT id FROM warehouses WHERE id=? AND is_active=1').get(warehouseId)) throw new ValidationError('A valid active warehouse_id is required');
   if (!batchNumber || batchNumber.length > 80) throw new ValidationError('Batch number is required and must be 80 characters or fewer');
   if (!Number.isSafeInteger(quantity) || quantity <= 0) throw new ValidationError('Received quantity must be a positive whole number');
   if (!isDate(expiryDate) || expiryDate < new Date().toISOString().slice(0,10)) throw new ValidationError('A valid non-expired expiry_date (YYYY-MM-DD) is required');
@@ -79,9 +89,9 @@ function receiveBatch(payload = {}) {
   if (!product) throw new NotFoundError('Product not found');
   const run = db.transaction(() => {
     const result = db.prepare(`
-      INSERT INTO product_batches(product_id,batch_number,quantity_received,quantity_available,manufacture_date,expiry_date,supplier_id,unit_cost)
-      VALUES(?,?,?,?,?,?,?,?)
-    `).run(productId,batchNumber,quantity,quantity,manufactureDate,expiryDate,supplierId,unitCost);
+      INSERT INTO product_batches(product_id,batch_number,quantity_received,quantity_available,manufacture_date,expiry_date,supplier_id,unit_cost,warehouse_id)
+      VALUES(?,?,?,?,?,?,?,?,?)
+    `).run(productId,batchNumber,quantity,quantity,manufactureDate,expiryDate,supplierId,unitCost,warehouseId);
     db.prepare('UPDATE products SET quantity=quantity+?,updated_at=CURRENT_TIMESTAMP WHERE id=?').run(quantity,productId);
     db.prepare('INSERT INTO stock_movements(product_id,change_amount,reason,note) VALUES(?,?,?,?)')
       .run(productId,quantity,'Batch receipt',`Batch ${batchNumber} received`);
