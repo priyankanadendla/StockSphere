@@ -27,6 +27,8 @@ const stockReservationsRoutes = require('./stock-reservationsRoutes');
 const supplierReturnsRoutes = require('./supplier-returnsRoutes');
 const reorderRecommendationsRoutes = require('./reorder-recommendationsRoutes');
 
+const productArchiveRestoreRoutes = require('./product-archive-restoreRoutes');
+
 const router = express.Router();
 
 // Public routes
@@ -56,5 +58,7 @@ router.use('/warehouse-transfers', interWarehouseTransfersRoutes);
 router.use('/stock-reservations', stockReservationsRoutes);
 router.use('/supplier-returns', supplierReturnsRoutes);
 router.use('/reorder-recommendations', reorderRecommendationsRoutes);
+
+router.use('/product-lifecycle', productArchiveRestoreRoutes);
 
 module.exports = router;
