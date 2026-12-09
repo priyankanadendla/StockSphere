@@ -46,8 +46,17 @@ function recordStockDecrease(productId, amount) {
   }
 }
 
+function ensureBatchCoverage(productId) {
+  const product = db.prepare('SELECT quantity, sku FROM products WHERE id=?').get(productId);
+  if (!product) return;
+  const available = db.prepare('SELECT COALESCE(SUM(quantity_available),0) AS total FROM product_batches WHERE product_id=?').get(productId).total;
+  const untracked = product.quantity - available;
+  if (untracked > 0) recordStockIncrease(productId, untracked, 'LEGACY-UNTRACKED');
+}
+
 function applyStockDelta(productId, delta, increaseBatch = 'MANUAL-ADJUSTMENT') {
   if (!Number.isSafeInteger(delta) || delta === 0) return;
+  ensureBatchCoverage(productId);
   if (delta > 0) recordStockIncrease(productId, delta, increaseBatch);
   else recordStockDecrease(productId, Math.abs(delta));
 }
