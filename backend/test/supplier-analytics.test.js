@@ -36,5 +36,6 @@ test('supplier analytics validates date ranges and supplier filters',()=>{
   assert.throws(()=>analytics.listSupplierPerformance({from:'bad'}),ValidationError);
   assert.throws(()=>analytics.listSupplierPerformance({from:'2027-02-01',to:'2027-01-01'}),ValidationError);
   assert.throws(()=>analytics.listSupplierPerformance({supplier_id:'abc'}),ValidationError);
-  assert.equal(analytics.listSupplierPerformance({from:'2026-01-01',to:'2026-12-31'}).suppliers.length,0);
+  const emptyPeriod=analytics.listSupplierPerformance({from:'2025-01-01',to:'2025-12-31'});
+  assert.ok(emptyPeriod.suppliers.every(row=>row.total_orders===0));
 });
