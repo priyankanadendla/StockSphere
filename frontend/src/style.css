@@ -46,3 +46,14 @@
 .pill.warn{background:#fff5df;color:#b7791f}
 @media(max-width:1000px){.batch-form{grid-template-columns:repeat(2,minmax(0,1fr))}.batch-actions{flex-wrap:wrap}}
 @media(max-width:600px){.batch-form{grid-template-columns:1fr}.batch-form-submit .primary{width:100%}.batch-workspace .panel-head{align-items:flex-start;gap:10px;flex-direction:column}.batch-filter{width:100%}}
+
+
+/* Purchase order workspace */
+.purchase-workspace{display:grid;gap:18px}
+.po-subheading{font:700 13px Manrope;margin:22px 0 12px;color:#344054}
+.po-line{display:grid;grid-template-columns:minmax(220px,2fr) minmax(100px,.8fr) minmax(130px,1fr) auto;gap:12px;align-items:end;padding:12px 0;border-bottom:1px solid #edf0f4}
+.po-remove{min-height:36px}
+.po-form-footer{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-top:18px}
+.po-form-footer .actions{display:flex;gap:8px;flex-wrap:wrap}
+@media(max-width:800px){.po-line{grid-template-columns:1fr 1fr}.po-line .field:first-child{grid-column:1/-1}.po-form-footer{align-items:stretch;flex-direction:column}.po-form-footer>button{width:100%}}
+@media(max-width:520px){.po-line{grid-template-columns:1fr}.po-line .field:first-child{grid-column:auto}}
