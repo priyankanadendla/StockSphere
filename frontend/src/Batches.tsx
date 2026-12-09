@@ -4,7 +4,7 @@ import {api} from './api';
 type Product={id:number;sku:string;name:string;quantity:number};
 type Supplier={id:number;name:string};
 type Warehouse={id:number;name:string;code:string};
-type Batch={id:number;product_id:number;sku:string;product_name:string;batch_number:string;quantity_received:number;quantity_available:number;manufacture_date:string|null;expiry_date:string|null;supplier_name:string|null;unit_cost:number;expiry_status:string};
+type Batch={id:number;product_id:number;sku:string;product_name:string;batch_number:string;quantity_received:number;quantity_available:number;manufacture_date:string|null;expiry_date:string|null;supplier_name:string|null;warehouse_name?:string;unit_cost:number;expiry_status:string};
 type Summary={total_batches:number;expired_batches:number;expiring_soon_batches:number;units_in_batches:number};
 
 const blank={product_id:'',batch_number:'',quantity:'',manufacture_date:'',expiry_date:'',supplier_id:'',unit_cost:'0',warehouse_id:'1'};
