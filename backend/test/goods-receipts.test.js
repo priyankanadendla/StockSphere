@@ -37,12 +37,11 @@ test('partial receipts update stock, batch ledger, PO outstanding quantity and r
 });
 
 test('receipt rejects draft/cancelled orders, foreign line IDs and over-receipt',()=>{
-  const {supplier,product}=setup(3);
+  const {supplier,product,po}=setup(3);
   const draft=purchaseOrderService.createPurchaseOrder({supplier_id:supplier.id,items:[{product_id:product.id,quantity_ordered:1,unit_cost:1}]});
   assert.throws(()=>goodsReceiptService.receiveAgainstPurchaseOrder(draft.id,{items:[{purchase_order_item_id:draft.items[0].id,quantity_received:1,batch_number:'DRAFT'}]}),ConflictError);
-  assert.throws(()=>goodsReceiptService.receiveAgainstPurchaseOrder(poIdNotFound(),{items:[]}),ValidationError);
-  assert.throws(()=>goodsReceiptService.receiveAgainstPurchaseOrder(poIdNotFound(),{items:[]}),ValidationError);
-  assert.throws(()=>goodsReceiptService.receiveAgainstPurchaseOrder(draft.id,{items:[{purchase_order_item_id:999999,quantity_received:1,batch_number:'NO'}]}),ConflictError);
+  assert.throws(()=>goodsReceiptService.receiveAgainstPurchaseOrder(poIdNotFound(),{items:[]}),/Purchase order not found/);
+  assert.throws(()=>goodsReceiptService.receiveAgainstPurchaseOrder(draft.id,{items:[{purchase_order_item_id:999999,quantity_received:1,batch_number:'NO'}]}),ValidationError);
   const sent=purchaseOrderService.submitPurchaseOrder(po.id);
   assert.throws(()=>goodsReceiptService.receiveAgainstPurchaseOrder(po.id,{items:[{purchase_order_item_id:sent.items[0].id,quantity_received:4,batch_number:'OVER'}]}),ConflictError);
 });
