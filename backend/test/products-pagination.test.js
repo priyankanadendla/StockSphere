@@ -1,3 +1,6 @@
+const os = require('node:os');
+const path = require('node:path');
+process.env.DB_PATH = path.join(os.tmpdir(), `stocksphere-pagination-${process.pid}-${Date.now()}.db`);
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const db = require('../src/db');
