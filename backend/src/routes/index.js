@@ -15,6 +15,7 @@ const cycleCountRoutes = require('./cycleCountRoutes');
 const batchRoutes = require('./batchRoutes');
 const purchaseOrderRoutes = require('./purchaseOrderRoutes');
 const lowStockAlertRoutes = require('./lowStockAlertRoutes');
+const supplierAnalyticsRoutes = require('./supplierAnalyticsRoutes');
 const goodsReceiptRoutes = require('./goodsReceiptRoutes');
 const lowStockAlertRoutes = require('./lowStockAlertRoutes');
 
@@ -36,6 +37,7 @@ router.use('/cycle-counts', cycleCountRoutes);
 router.use('/batches', batchRoutes);
 router.use('/purchase-orders', purchaseOrderRoutes);
 router.use('/low-stock-alerts', lowStockAlertRoutes);
+router.use('/supplier-analytics', supplierAnalyticsRoutes);
 router.use('/goods-receipts', goodsReceiptRoutes);
 router.use('/low-stock-alerts', lowStockAlertRoutes);
 
