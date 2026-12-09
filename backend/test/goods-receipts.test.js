@@ -43,8 +43,7 @@ test('receipt rejects draft/cancelled orders, foreign line IDs and over-receipt'
   assert.throws(()=>goodsReceiptService.receiveAgainstPurchaseOrder(poIdNotFound(),{items:[]}),/Purchase order not found/);
   purchaseOrderService.submitPurchaseOrder(draft.id);
   assert.throws(()=>goodsReceiptService.receiveAgainstPurchaseOrder(draft.id,{items:[{purchase_order_item_id:999999,quantity_received:1,batch_number:'NO'}]}),ValidationError);
-  const sent=purchaseOrderService.submitPurchaseOrder(po.id);
-  assert.throws(()=>goodsReceiptService.receiveAgainstPurchaseOrder(po.id,{items:[{purchase_order_item_id:sent.items[0].id,quantity_received:4,batch_number:'OVER'}]}),ConflictError);
+  assert.throws(()=>goodsReceiptService.receiveAgainstPurchaseOrder(po.id,{items:[{purchase_order_item_id:po.items[0].id,quantity_received:4,batch_number:'OVER'}]}),ConflictError);
 });
 
 function poIdNotFound(){return 999999;}
