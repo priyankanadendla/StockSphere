@@ -26,6 +26,7 @@ router.use('/auth', authRoutes);
 
 // Protected API routes
 router.use(auth);
+router.use(auditLogger);
 router.get('/me', asyncHandler(authController.getMe));
 router.use('/dashboard', dashboardRoutes);
 router.use('/products', productRoutes);
