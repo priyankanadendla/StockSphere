@@ -22,6 +22,7 @@ const auditLogger = require('../middleware/auditLogger');
 const auditLogRoutes = require('./auditLogRoutes');
 const inventoryReportRoutes = require('./inventoryReportRoutes');
 const warehouseRoutes = require('./warehouseRoutes');
+const interWarehouseTransfersRoutes = require('./inter-warehouse-transfersRoutes');
 
 const router = express.Router();
 
@@ -48,5 +49,6 @@ router.use('/barcodes', barcodeRoutes);
 router.use('/audit-logs', auditLogRoutes);
 router.use('/reports', inventoryReportRoutes);
 router.use('/warehouses', warehouseRoutes);
+router.use('/warehouse-transfers', interWarehouseTransfersRoutes);
 
 module.exports = router;
