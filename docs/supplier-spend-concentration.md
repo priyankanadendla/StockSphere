@@ -50,3 +50,9 @@ The response is organized into:
 ## Reading the monthly trend
 
 Compare each month's concentration index and leading supplier to identify whether spend is becoming more dependent on a smaller supplier set. A month with one observed supplier has an index of 10,000; two suppliers with equal spend have an index of 5,000. Monthly figures are recalculated from that month's actual PO lines rather than reusing the full-period supplier shares.
+
+## Open commitment exposure by supplier
+
+Each supplier row also includes outstanding purchase-order units and value, overdue commitment units and value, and the count of overdue purchase orders. These figures are derived from SENT and PARTIALLY_RECEIVED lines using remaining quantity multiplied by the recorded PO unit cost. An order is considered overdue only when it has an expected date earlier than the current date and a positive outstanding quantity. When a status filter is supplied, commitment metrics are scoped to that same filtered purchase-order set.
+
+These values describe outstanding procurement exposure; they are not invoices payable, cash forecasts, or supplier credit balances.
