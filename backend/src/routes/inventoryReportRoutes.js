@@ -12,5 +12,6 @@ router.get('/inventory-turnover', asyncHandler(controller.inventoryTurnover));
 router.get('/stock-reconciliation', asyncHandler(controller.stockReconciliation));
 router.get('/supplier-lead-times', asyncHandler(controller.supplierLeadTimes));
 router.get('/warehouse-transfer-performance', asyncHandler(controller.warehouseTransferPerformance));
+router.get('/batch-expiry-exposure', asyncHandler(controller.batchExpiryExposure));
 
 module.exports = router;
