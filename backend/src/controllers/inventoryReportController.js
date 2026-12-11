@@ -7,6 +7,7 @@ const stockReconciliationService = require('../services/stockReconciliationServi
 const supplierLeadTimeService = require('../services/supplierLeadTimeService');
 const warehouseTransferPerformanceService = require('../services/warehouseTransferPerformanceService');
 const batchExpiryExposureService = require('../services/batchExpiryExposureService');
+const cycleCountAccuracyService = require('../services/cycleCountAccuracyService');
 
 function valuation(req, res) {
   res.json(service.getInventoryValuation(req.query));
@@ -48,4 +49,8 @@ function batchExpiryExposure(req, res) {
   res.json(batchExpiryExposureService.getBatchExpiryExposure(req.query));
 }
 
-module.exports = { valuation, aging, movementTrends, demandForecast, abcAnalysis, inventoryTurnover, stockReconciliation, supplierLeadTimes, warehouseTransferPerformance, batchExpiryExposure };
+function cycleCountAccuracy(req, res) {
+  res.json(cycleCountAccuracyService.getCycleCountAccuracy(req.query));
+}
+
+module.exports = { valuation, aging, movementTrends, demandForecast, abcAnalysis, inventoryTurnover, stockReconciliation, supplierLeadTimes, warehouseTransferPerformance, batchExpiryExposure, cycleCountAccuracy };
