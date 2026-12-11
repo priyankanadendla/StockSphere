@@ -8,6 +8,7 @@ const supplierLeadTimeService = require('../services/supplierLeadTimeService');
 const warehouseTransferPerformanceService = require('../services/warehouseTransferPerformanceService');
 const batchExpiryExposureService = require('../services/batchExpiryExposureService');
 const cycleCountAccuracyService = require('../services/cycleCountAccuracyService');
+const reservationUtilizationService = require('../services/reservationUtilizationService');
 
 function valuation(req, res) {
   res.json(service.getInventoryValuation(req.query));
@@ -53,4 +54,8 @@ function cycleCountAccuracy(req, res) {
   res.json(cycleCountAccuracyService.getCycleCountAccuracy(req.query));
 }
 
-module.exports = { valuation, aging, movementTrends, demandForecast, abcAnalysis, inventoryTurnover, stockReconciliation, supplierLeadTimes, warehouseTransferPerformance, batchExpiryExposure, cycleCountAccuracy };
+function reservationUtilization(req, res) {
+  res.json(reservationUtilizationService.getReservationUtilization(req.query));
+}
+
+module.exports = { valuation, aging, movementTrends, demandForecast, abcAnalysis, inventoryTurnover, stockReconciliation, supplierLeadTimes, warehouseTransferPerformance, batchExpiryExposure, cycleCountAccuracy, reservationUtilization };
