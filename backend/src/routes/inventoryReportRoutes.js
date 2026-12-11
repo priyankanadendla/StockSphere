@@ -23,5 +23,6 @@ router.get('/stock-movement-reasons', asyncHandler(controller.stockMovementReaso
 router.get('/purchase-order-spend', asyncHandler(controller.purchaseOrderSpend));
 router.get('/lead-time-replenishment-plan', asyncHandler(controller.leadTimeReplenishmentPlan));
 router.get('/inventory-category-performance', asyncHandler(controller.inventoryCategoryPerformance));
+router.get('/batch-lifecycle-analysis', asyncHandler(controller.batchLifecycleAnalysis));
 
 module.exports = router;
