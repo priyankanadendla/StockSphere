@@ -28,3 +28,25 @@ The LOW / MODERATE / HIGH bands use explicit screening cutoffs of below 1,500, 1
 ## Interpretation cautions
 
 The analysis uses PO line ordered value, not invoice-paid amounts or negotiated contract commitments. Historical supplier presence depends on the selected date and status filters. Review supplier capacity, substitution options, contract terms, and lead-time evidence before making procurement decisions.
+
+## Example requests
+
+```http
+GET /api/reports/supplier-spend-concentration?from=2026-01-01&to=2026-06-30
+GET /api/reports/supplier-spend-concentration?status=RECEIVED&limit=50
+GET /api/reports/supplier-spend-concentration?supplier_id=12&product_id=45
+```
+
+The response is organized into:
+
+- `concentration`: overall spend, supplier count, share metrics, concentration index, and supplier ranking.
+- `categories`: category-level concentration and up to three leading suppliers per category.
+- `products`: products ranked by ordered value with observed supplier count and sourcing status.
+- `monthly_spend`: monthly purchase-order value and line counts.
+- `monthly_concentration`: month-specific supplier concentration metrics and the leading supplier for that month.
+- `purchase_order_lines`: paginated underlying PO lines used in the calculation.
+- `summary`, `filters`, and `pagination`: totals and the effective query settings.
+
+## Reading the monthly trend
+
+Compare each month's concentration index and leading supplier to identify whether spend is becoming more dependent on a smaller supplier set. A month with one observed supplier has an index of 10,000; two suppliers with equal spend have an index of 5,000. Monthly figures are recalculated from that month's actual PO lines rather than reusing the full-period supplier shares.
