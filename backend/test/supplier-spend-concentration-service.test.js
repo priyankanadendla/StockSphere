@@ -107,12 +107,12 @@ test('reports concentration changes across months without mixing monthly supplie
   const supplierA = addSupplier('TREND-A');
   const supplierB = addSupplier('TREND-B');
   const product = addProduct('TREND', 'Diagnostics');
-  addOrder('TREND-A1', supplierA, product, '2026-07-02', 10, 10);
-  addOrder('TREND-A2', supplierA, product, '2026-08-02', 5, 10);
-  addOrder('TREND-B2', supplierB, product, '2026-08-03', 5, 10);
-  const result = service.getSupplierSpendConcentration({ from: '2026-07-01', to: '2026-08-31' });
-  const july = result.monthly_concentration.find((row) => row.month === '2026-07');
-  const august = result.monthly_concentration.find((row) => row.month === '2026-08');
+  addOrder('TREND-A1', supplierA, product, '2028-07-02', 10, 10);
+  addOrder('TREND-A2', supplierA, product, '2028-08-02', 5, 10);
+  addOrder('TREND-B2', supplierB, product, '2028-08-03', 5, 10);
+  const result = service.getSupplierSpendConcentration({ from: '2028-07-01', to: '2028-08-31' });
+  const july = result.monthly_concentration.find((row) => row.month === '2028-07');
+  const august = result.monthly_concentration.find((row) => row.month === '2028-08');
   assert.equal(july.supplier_count, 1);
   assert.equal(july.supplier_concentration_index, 10000);
   assert.equal(august.supplier_count, 2);
