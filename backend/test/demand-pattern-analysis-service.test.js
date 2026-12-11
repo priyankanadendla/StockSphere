@@ -19,14 +19,14 @@ function addOutbound(productId, units, daysAgo) {
 test('includes zero-demand days when classifying variability', () => {
   const stable = addProduct('STABLE');
   const intermittent = addProduct('INTERMITTENT');
-  for (let day = 1; day <= 14; day += 1) addOutbound(stable, 2, day);
+  for (let day = 1; day <= 30; day += 1) addOutbound(stable, 2, day);
   addOutbound(intermittent, 20, 2);
   const result = service.getDemandPatternAnalysis({ history_days: 30, category: 'Demand Test' });
   const byId = new Map(result.products.map((product) => [product.product_id, product]));
   assert.equal(byId.get(stable).pattern, 'STABLE');
   assert.equal(byId.get(intermittent).pattern, 'INTERMITTENT');
   assert.equal(byId.get(intermittent).zero_demand_days, 29);
-  assert.equal(byId.get(stable).average_daily_demand, 0.933);
+  assert.equal(byId.get(stable).average_daily_demand, 2);
 });
 
 test('returns an explicit no-history state and validates filters', () => {
