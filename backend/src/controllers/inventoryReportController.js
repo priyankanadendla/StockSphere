@@ -5,6 +5,7 @@ const abcAnalysisService = require('../services/inventoryAbcAnalysisService');
 const inventoryTurnoverService = require('../services/inventoryTurnoverService');
 const stockReconciliationService = require('../services/stockReconciliationService');
 const supplierLeadTimeService = require('../services/supplierLeadTimeService');
+const warehouseTransferPerformanceService = require('../services/warehouseTransferPerformanceService');
 
 function valuation(req, res) {
   res.json(service.getInventoryValuation(req.query));
@@ -38,4 +39,8 @@ function supplierLeadTimes(req, res) {
   res.json(supplierLeadTimeService.getSupplierLeadTime(req.query));
 }
 
-module.exports = { valuation, aging, movementTrends, demandForecast, abcAnalysis, inventoryTurnover, stockReconciliation, supplierLeadTimes };
+function warehouseTransferPerformance(req, res) {
+  res.json(warehouseTransferPerformanceService.getWarehouseTransferPerformance(req.query));
+}
+
+module.exports = { valuation, aging, movementTrends, demandForecast, abcAnalysis, inventoryTurnover, stockReconciliation, supplierLeadTimes, warehouseTransferPerformance };
