@@ -27,5 +27,6 @@ router.get('/batch-lifecycle-analysis', asyncHandler(controller.batchLifecycleAn
 router.get('/historical-stockout-analysis', asyncHandler(controller.historicalStockoutAnalysis));
 router.get('/purchase-cost-variance', asyncHandler(controller.purchaseCostVariance));
 router.get('/demand-forecast-backtest', asyncHandler(controller.demandForecastBacktest));
+router.get('/warehouse-stock-valuation', asyncHandler(controller.warehouseStockValuation));
 
 module.exports = router;
