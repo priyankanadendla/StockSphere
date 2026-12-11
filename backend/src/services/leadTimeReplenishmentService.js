@@ -34,7 +34,7 @@ function getLeadTimeReplenishmentPlan(options = {}) {
   ).all(productId === null ? {} : { productId });
   const demandRows = db.prepare(
     'SELECT product_id,date(created_at) AS demand_day,SUM(ABS(change_amount)) AS units ' +
-    'FROM stock_movements WHERE change_amount<0 AND date(created_at)>=date(\'now\',\'-\' || @historyDays || \' days\') ' +
+    'FROM stock_movements WHERE change_amount<0 AND date(created_at)>=date(\'now\',"-" || @historyDays || \' days\') ' +
     'AND date(created_at)<=date(\'now\') ' +
     (productId === null ? '' : 'AND product_id=@productId ') +
     'GROUP BY product_id,date(created_at)'
