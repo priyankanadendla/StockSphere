@@ -31,7 +31,7 @@ test('keeps a zero-value purchasing history finite and explicitly zero', () => {
   const s = supplier('ZERO');
   const p = product('ZERO');
   order(s, p, '2026-01', 0);
-  const result = getSupplierSpendConcentration();
+  const result = getSupplierSpendConcentration({ from: '2026-01-01', to: '2026-01-31' });
   assert.equal(result.concentration.total_spend, 0);
   assert.equal(result.concentration.top_supplier_share_percent, 0);
   assert.equal(result.concentration.supplier_concentration_index, 0);
@@ -44,7 +44,7 @@ test('uses rounded percentage shares consistently for equal supplier spend', () 
     const s = supplier('EQUAL-' + i);
     order(s, p, '2026-02', 25);
   }
-  const result = getSupplierSpendConcentration();
+  const result = getSupplierSpendConcentration({ from: '2026-02-01', to: '2026-02-28' });
   assert.equal(result.concentration.supplier_count, 4);
   assert.equal(result.concentration.top_supplier_share_percent, 25);
   assert.equal(result.concentration.top_three_supplier_share_percent, 75);
@@ -60,7 +60,7 @@ test('aggregates multiple purchase lines for the same supplier before computing 
   order(s1, p1, '2026-03', 30);
   order(s1, p2, '2026-03', 20);
   order(s2, p1, '2026-03', 50);
-  const result = getSupplierSpendConcentration();
+  const result = getSupplierSpendConcentration({ from: '2026-03-01', to: '2026-03-31' });
   const first = result.concentration.suppliers.find((row) => row.supplier_id === s1);
   assert.equal(first.ordered_value, 50);
   assert.equal(first.purchase_order_count, 2);
@@ -75,7 +75,7 @@ test('sorts monthly concentration chronologically and reports distinct suppliers
   order(s1, p, '2026-12', 10);
   order(s1, p, '2026-04', 10);
   order(s2, p, '2026-12', 10);
-  const result = getSupplierSpendConcentration();
+  const result = getSupplierSpendConcentration({ from: '2026-04-01', to: '2026-12-31' });
   assert.deepEqual(result.monthly_concentration.map((row) => row.month), ['2026-04', '2026-12']);
   assert.equal(result.monthly_concentration[0].supplier_count, 1);
   assert.equal(result.monthly_concentration[1].supplier_count, 2);
@@ -99,11 +99,11 @@ test('separates ordered commitment from received value for partial receipts', ()
   const p = product('PARTIAL', 'Partials');
   const po = Number(db.prepare(
     'INSERT INTO purchase_orders(po_number,supplier_id,status,order_date,expected_date,subtotal) VALUES(?,?,?,?,?,?)'
-  ).run('EDGE-PARTIAL-' + (++sequence), s, 'PARTIALLY_RECEIVED', '2026-06-10', '2026-06-20', 120).lastInsertRowid);
+  ).run('EDGE-PARTIAL-' + (++sequence), s, 'PARTIALLY_RECEIVED', '2027-06-10', '2027-06-20', 120).lastInsertRowid);
   db.prepare(
     'INSERT INTO purchase_order_items(purchase_order_id,product_id,product_sku,product_name,quantity_ordered,quantity_received,unit_cost,line_total) VALUES(?,?,?,?,?,?,?,?)'
   ).run(po, p, 'EDGE-PARTIAL', 'Partial item', 12, 4, 10, 120);
-  const result = getSupplierSpendConcentration();
+  const result = getSupplierSpendConcentration({ from: '2027-06-01', to: '2027-06-30' });
   assert.equal(result.concentration.total_spend, 120);
   assert.equal(result.summary.received_value, 40);
   assert.equal(result.summary.fulfillment_percent, 33.3);
