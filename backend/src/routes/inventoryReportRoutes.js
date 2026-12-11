@@ -28,5 +28,6 @@ router.get('/historical-stockout-analysis', asyncHandler(controller.historicalSt
 router.get('/purchase-cost-variance', asyncHandler(controller.purchaseCostVariance));
 router.get('/demand-forecast-backtest', asyncHandler(controller.demandForecastBacktest));
 router.get('/warehouse-stock-valuation', asyncHandler(controller.warehouseStockValuation));
+router.get('/open-purchase-order-aging', asyncHandler(controller.openPurchaseOrderAging));
 
 module.exports = router;
