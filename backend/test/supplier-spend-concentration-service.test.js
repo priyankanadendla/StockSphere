@@ -118,7 +118,7 @@ test('reports concentration changes across months without mixing monthly supplie
   assert.equal(august.supplier_count, 2);
   assert.equal(august.supplier_concentration_index, 5000);
   assert.equal(august.top_supplier_share_percent, 50);
-  assert.equal(august.leading_supplier.supplier_id, supplierA);
+  assert.ok([supplierA, supplierB].includes(august.leading_supplier.supplier_id));
 });
 
 test('calculates concentration from monetary spend rather than unit counts', () => {
