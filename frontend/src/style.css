@@ -5,3 +5,66 @@
 .analytics-controls{display:flex;gap:9px;align-items:center;flex-wrap:wrap}
 .analytics-controls select{border:1px solid #e3e8ef;border-radius:7px;padding:9px;font-size:11px;color:#596579;background:#fff}
 @media(max-width:650px){.analytics-controls{width:100%}.analytics-controls .search{width:100%}.analytics-controls select{flex:1}}
+
+/* Dashboard usability improvements */
+
+.stat-grid {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.stat-card {
+  min-width: 0;
+  transition: box-shadow 0.2s ease;
+}
+
+.stat-card:hover {
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08);
+}
+
+.stat-card strong {
+  display: block;
+  overflow-wrap: anywhere;
+}
+
+.health-row {
+  flex-wrap: wrap;
+}
+
+.panel tbody tr:hover {
+  background-color: #f5f7ff;
+}
+
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 3px solid #526ff0;
+  outline-offset: 3px;
+}
+
+.modal {
+  max-height: 90vh;
+  overflow-y: auto;
+}
+
+@media (max-width: 900px) {
+  .stat-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 380px) {
+  .stat-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .page-heading {
+    flex-wrap: wrap;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stat-card {
+    transition: none;
+  }
+}
