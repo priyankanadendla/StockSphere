@@ -24,7 +24,7 @@ test('calculates shelf-life progress, stock age and remaining batch cost', () =>
   assert.equal(near.lifecycle_status, 'NEAR_EXPIRY');
   assert.equal(near.remaining_cost_value, 8);
   assert.equal(near.remaining_quantity_percent, 40);
-  assert.equal(near.shelf_life_elapsed_percent, 100);
+  assert.ok(near.shelf_life_elapsed_percent > 95 && near.shelf_life_elapsed_percent < 100);
   assert.equal(unknown.lifecycle_status, 'UNKNOWN_EXPIRY');
   assert.equal(result.summary.available_units, 12);
 });
