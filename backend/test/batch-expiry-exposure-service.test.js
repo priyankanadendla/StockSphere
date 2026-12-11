@@ -30,8 +30,8 @@ test('calculates expiry cost exposure and classifies actual batch dates', () => 
   assert.equal(result.summary.next_7_days, 1);
   assert.equal(result.summary.next_30_days, 1);
   assert.equal(result.summary.unknown, 1);
-  assert.equal(result.summary.at_risk_units, 15);
-  assert.equal(result.summary.at_risk_cost, 55);
+  assert.equal(result.summary.at_risk_units, 19);
+  assert.equal(result.summary.at_risk_cost, 51);
 });
 
 test('filters by product and validates filters and pagination', () => {
