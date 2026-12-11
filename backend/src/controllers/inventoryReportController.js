@@ -16,6 +16,7 @@ const demandPatternAnalysisService = require('../services/demandPatternAnalysisS
 const stockMovementReasonAnalysisService = require('../services/stockMovementReasonAnalysisService');
 const purchaseOrderSpendAnalysisService = require('../services/purchaseOrderSpendAnalysisService');
 const leadTimeReplenishmentService = require('../services/leadTimeReplenishmentService');
+const inventoryCategoryPerformanceService = require('../services/inventoryCategoryPerformanceService');
 
 function valuation(req, res) {
   res.json(service.getInventoryValuation(req.query));
@@ -93,4 +94,8 @@ function leadTimeReplenishmentPlan(req, res) {
   res.json(leadTimeReplenishmentService.getLeadTimeReplenishmentPlan(req.query));
 }
 
-module.exports = { valuation, aging, movementTrends, demandForecast, abcAnalysis, inventoryTurnover, stockReconciliation, supplierLeadTimes, warehouseTransferPerformance, batchExpiryExposure, cycleCountAccuracy, reservationUtilization, inventoryDisposalAnalysis, productPriceTrends, supplierReturnsAnalysis, demandPatternAnalysis, stockMovementReasons, purchaseOrderSpend, leadTimeReplenishmentPlan };
+function inventoryCategoryPerformance(req, res) {
+  res.json(inventoryCategoryPerformanceService.getInventoryCategoryPerformance(req.query));
+}
+
+module.exports = { valuation, aging, movementTrends, demandForecast, abcAnalysis, inventoryTurnover, stockReconciliation, supplierLeadTimes, warehouseTransferPerformance, batchExpiryExposure, cycleCountAccuracy, reservationUtilization, inventoryDisposalAnalysis, productPriceTrends, supplierReturnsAnalysis, demandPatternAnalysis, stockMovementReasons, purchaseOrderSpend, leadTimeReplenishmentPlan, inventoryCategoryPerformance };
