@@ -10,7 +10,9 @@ function getHistoricalStockoutAnalysis(options = {}) {
   if (productId !== null && (!Number.isSafeInteger(productId) || productId < 1)) throw new ValidationError('product_id must be a positive whole number');
   if (productId !== null && !db.prepare('SELECT id FROM products WHERE id=?').get(productId)) throw new NotFoundError('Product not found');
   const includeDaily = options.include_daily === true || options.include_daily === 'true';
-  const params = { productId, historyDays };
+  const today = new Date().toISOString().slice(0, 10);
+  const startDate = new Date(Date.parse(today + 'T00:00:00Z') - (historyDays - 1) * 86400000).toISOString().slice(0, 10);
+  const params = { productId, historyDays, startDate };
   const productFilter = productId === null ? '' : 'WHERE p.id=@productId';
   const products = db.prepare(
     'SELECT p.id AS product_id,p.sku,p.name AS product_name,p.category,p.quantity AS current_quantity,p.reorder_level ' +
@@ -22,19 +24,17 @@ function getHistoricalStockoutAnalysis(options = {}) {
     'SUM(CASE WHEN sm.change_amount>0 THEN sm.change_amount ELSE 0 END) AS inbound_units,' +
     'SUM(CASE WHEN sm.change_amount<0 THEN ABS(sm.change_amount) ELSE 0 END) AS outbound_units,' +
     'SUM(sm.change_amount) AS net_change,COUNT(*) AS movement_count ' +
-    'FROM stock_movements sm WHERE date(sm.created_at)>=date("now","-" || @historyDays || " days") ' +
+    'FROM stock_movements sm WHERE date(sm.created_at)>=date(@startDate) ' +
     'AND date(sm.created_at)<=date("now") ' + movementFilter +
     ' GROUP BY sm.product_id,date(sm.created_at)'
-  ).all(productId === null ? { historyDays } : { historyDays, productId });
+  ).all(productId === null ? { startDate } : { startDate, productId });
   const movementByProduct = new Map();
   for (const row of movementRows) {
     if (!movementByProduct.has(row.product_id)) movementByProduct.set(row.product_id, new Map());
     movementByProduct.get(row.product_id).set(row.movement_date, row);
   }
-  const today = new Date().toISOString().slice(0, 10);
-  const startDate = new Date(Date.now() - historyDays * 86400000).toISOString().slice(0, 10);
   const calendar = [];
-  for (let day = 0; day <= historyDays; day += 1) {
+  for (let day = 0; day < historyDays; day += 1) {
     calendar.push(new Date(Date.parse(startDate + 'T00:00:00Z') + day * 86400000).toISOString().slice(0, 10));
   }
   const reports = products.map((product) => {
