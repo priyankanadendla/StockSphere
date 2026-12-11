@@ -83,7 +83,7 @@ test('counts an overdue purchase order once when it contains multiple product li
       'INSERT INTO purchase_order_items(purchase_order_id,product_id,product_sku,product_name,quantity_ordered,quantity_received,unit_cost,line_total) VALUES(?,?,?,?,?,?,?,?)'
     ).run(orderId, productId, 'MULTI-' + suffix, 'Multi line ' + suffix, quantity, 0, cost, quantity * cost);
   }
-  const result = service.getSupplierSpendConcentration({ from: '2025-02-01', to: '2027-02-28' });
+  const result = service.getSupplierSpendConcentration({ from: '2025-02-01', to: '2025-02-28' });
   const supplier = result.concentration.suppliers[0];
   assert.equal(result.purchase_order_lines.length, 2);
   const expectedUnits = result.purchase_order_lines.reduce((sum, row) => sum + row.quantity_ordered - row.quantity_received, 0);
