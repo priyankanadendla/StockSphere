@@ -17,5 +17,6 @@ router.get('/cycle-count-accuracy', asyncHandler(controller.cycleCountAccuracy))
 router.get('/reservation-utilization', asyncHandler(controller.reservationUtilization));
 router.get('/inventory-disposal-analysis', asyncHandler(controller.inventoryDisposalAnalysis));
 router.get('/product-price-trends', asyncHandler(controller.productPriceTrends));
+router.get('/supplier-returns-analysis', asyncHandler(controller.supplierReturnsAnalysis));
 
 module.exports = router;
