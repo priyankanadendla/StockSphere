@@ -25,6 +25,9 @@ test('aggregates active reservations and free-to-promise stock', () => {
   assert.equal(result.summary.active_reservations, 2);
   assert.equal(result.products[0].free_to_promise_quantity, 10);
   assert.equal(result.products[0].reserved_percent, 50);
+  const releasedView = service.getReservationUtilization({ product_id: productId, status: 'FULFILLED' });
+  assert.equal(releasedView.summary.active_reserved_units, 10);
+  assert.equal(releasedView.products[0].free_to_promise_quantity, 10);
 });
 
 test('excludes expired active holds and reports lifecycle statuses', () => {
