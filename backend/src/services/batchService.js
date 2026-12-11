@@ -136,4 +136,68 @@ function disposeBatch(rawId, payload = {}) {
   run();
   return getBatchOrThrow(id);
 }
-module.exports = { listBatches, getBatchOrThrow, receiveBatch, issueBatch, disposeBatch };
+
+function issueProductQuantityFefo(payload = {}) {
+  const productId = Number(payload.product_id);
+  const quantity = Number(payload.quantity);
+  const warehouseId = payload.warehouse_id === undefined ? null : Number(payload.warehouse_id);
+  if (!Number.isSafeInteger(productId) || productId <= 0) throw new ValidationError('A valid product_id is required');
+  if (!Number.isSafeInteger(quantity) || quantity <= 0) throw new ValidationError('Issue quantity must be a positive whole number');
+  if (warehouseId !== null && (!Number.isSafeInteger(warehouseId) || warehouseId <= 0)) {
+    throw new ValidationError('warehouse_id must be a positive whole number');
+  }
+  const run = db.transaction(() => {
+    const product = db.prepare('SELECT id,sku,name,quantity FROM products WHERE id=?').get(productId);
+    if (!product) throw new NotFoundError('Product not found');
+    if (quantity > product.quantity) throw new ConflictError('Issue quantity exceeds product on-hand quantity');
+    if (warehouseId !== null && !db.prepare('SELECT id FROM warehouses WHERE id=?').get(warehouseId)) {
+      throw new NotFoundError('Warehouse not found');
+    }
+    const batches = db.prepare(
+      'SELECT b.*,w.code AS warehouse_code,w.name AS warehouse_name ' +
+      'FROM product_batches b JOIN warehouses w ON w.id=b.warehouse_id ' +
+      'WHERE b.product_id=? AND b.quantity_available>0 ' +
+      'AND (b.expiry_date IS NULL OR date(b.expiry_date)>=date("now")) ' +
+      (warehouseId === null ? '' : 'AND b.warehouse_id=? ') +
+      'ORDER BY CASE WHEN b.expiry_date IS NULL THEN 1 ELSE 0 END,b.expiry_date,b.received_at,b.id'
+    ).all(...(warehouseId === null ? [productId] : [productId, warehouseId]));
+    const available = batches.reduce((sum, batch) => sum + batch.quantity_available, 0);
+    if (available < quantity) {
+      throw new ConflictError('Insufficient non-expired batch stock for the requested issue quantity');
+    }
+    let remaining = quantity;
+    const allocations = [];
+    const updateBatch = db.prepare(
+      'UPDATE product_batches SET quantity_available=quantity_available-?,updated_at=CURRENT_TIMESTAMP WHERE id=?'
+    );
+    for (const batch of batches) {
+      if (remaining === 0) break;
+      const issued = Math.min(remaining, batch.quantity_available);
+      updateBatch.run(issued, batch.id);
+      allocations.push({
+        batch_id: batch.id,
+        batch_number: batch.batch_number,
+        warehouse_id: batch.warehouse_id,
+        warehouse_code: batch.warehouse_code,
+        warehouse_name: batch.warehouse_name,
+        expiry_date: batch.expiry_date,
+        quantity_issued: issued,
+        quantity_remaining: batch.quantity_available - issued
+      });
+      remaining -= issued;
+    }
+    db.prepare('UPDATE products SET quantity=quantity-?,updated_at=CURRENT_TIMESTAMP WHERE id=?').run(quantity, productId);
+    const allocationNote = allocations.map((item) => item.batch_number + ':' + item.quantity_issued).join(', ');
+    db.prepare('INSERT INTO stock_movements(product_id,change_amount,reason,note) VALUES(?,?,?,?)')
+      .run(productId, -quantity, 'FEFO batch issue', allocationNote.slice(0, 400));
+    return {
+      product: { id: product.id, sku: product.sku, name: product.name },
+      issued_quantity: quantity,
+      remaining_product_quantity: product.quantity - quantity,
+      allocations
+    };
+  });
+  return run();
+}
+
+module.exports = { listBatches, getBatchOrThrow, receiveBatch, issueBatch, issueProductQuantityFefo, disposeBatch };
