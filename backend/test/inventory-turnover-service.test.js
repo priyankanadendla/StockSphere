@@ -10,13 +10,15 @@ const service = require('../src/services/inventoryTurnoverService');
 const { ValidationError } = require('../src/utils/errors');
 
 function createProduct(suffix, quantity, price) {
-  return productService.createProduct({
+  const product = productService.createProduct({
     sku: 'TURN-' + suffix + '-' + Date.now(),
     name: 'Turnover fixture ' + suffix,
     category: 'Turnover Test',
     quantity,
     unit_price: price
   });
+  db.prepare(\"UPDATE stock_movements SET created_at = datetime('now', '-400 days') WHERE product_id = ? AND reason = 'Initial stock'\").run(product.id);
+  return product;
 }
 
 function addMovement(productId, amount, daysAgo) {
