@@ -34,8 +34,8 @@ function getLeadTimeReplenishmentPlan(options = {}) {
   ).all(productId === null ? {} : { productId });
   const demandRows = db.prepare(
     'SELECT product_id,date(created_at) AS demand_day,SUM(ABS(change_amount)) AS units ' +
-    'FROM stock_movements WHERE change_amount<0 AND date(created_at)>=date("now","-" || @historyDays || " days") ' +
-    'AND date(created_at)<=date("now") ' +
+    'FROM stock_movements WHERE change_amount<0 AND date(created_at)>=date(\'now\',\'-\' || @historyDays || \' days\') ' +
+    'AND date(created_at)<=date(\'now\') ' +
     (productId === null ? '' : 'AND product_id=@productId ') +
     'GROUP BY product_id,date(created_at)'
   ).all(productId === null ? { historyDays } : { historyDays, productId });
@@ -48,7 +48,7 @@ function getLeadTimeReplenishmentPlan(options = {}) {
     'SELECT poi.product_id,ROUND(julianday(date(MAX(gr.received_at)))-julianday(date(po.order_date)),2) AS lead_time_days ' +
     'FROM purchase_order_items poi JOIN purchase_orders po ON po.id=poi.purchase_order_id ' +
     'JOIN goods_receipts gr ON gr.purchase_order_id=po.id ' +
-    'WHERE po.status="RECEIVED" AND poi.quantity_received>=poi.quantity_ordered ' +
+    'WHERE po.status=\'RECEIVED\' AND poi.quantity_received>=poi.quantity_ordered ' +
     (productId === null ? '' : 'AND poi.product_id=@productId ') +
     'GROUP BY poi.product_id,po.id HAVING lead_time_days>=0'
   ).all(productId === null ? {} : { productId });
@@ -60,14 +60,14 @@ function getLeadTimeReplenishmentPlan(options = {}) {
   const outstandingRows = db.prepare(
     'SELECT poi.product_id,SUM(poi.quantity_ordered-poi.quantity_received) AS outstanding_units ' +
     'FROM purchase_order_items poi JOIN purchase_orders po ON po.id=poi.purchase_order_id ' +
-    'WHERE po.status IN ("SENT","PARTIALLY_RECEIVED") ' +
+    'WHERE po.status IN (\'SENT\',\'PARTIALLY_RECEIVED\') ' +
     (productId === null ? '' : 'AND poi.product_id=@productId ') +
     'GROUP BY poi.product_id'
   ).all(productId === null ? {} : { productId });
   const outstandingByProduct = new Map(outstandingRows.map((row) => [row.product_id, row.outstanding_units]));
   const reservationRows = db.prepare(
     'SELECT product_id,SUM(quantity) AS reserved_units FROM stock_reservations ' +
-    'WHERE status="ACTIVE" AND (expires_at IS NULL OR datetime(expires_at)>datetime("now")) ' +
+    'WHERE status=\'ACTIVE\' AND (expires_at IS NULL OR datetime(expires_at)>datetime(\'now\')) ' +
     (productId === null ? '' : 'AND product_id=@productId ') +
     'GROUP BY product_id'
   ).all(productId === null ? {} : { productId });
