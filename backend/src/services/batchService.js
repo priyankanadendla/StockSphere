@@ -33,9 +33,9 @@ function listBatches(options = {}) {
   }
   if (status === 'DEPLETED') conditions.push('b.quantity_available=0');
   if (status === 'UNKNOWN') conditions.push('b.quantity_available>0 AND b.expiry_date IS NULL');
-  if (status === 'EXPIRED') conditions.push("b.quantity_available>0 AND b.expiry_date < date('now')");
-  if (status === 'EXPIRING_SOON') conditions.push("b.quantity_available>0 AND b.expiry_date >= date('now') AND b.expiry_date <= date('now', '+' || @days || ' days')");
-  if (status === 'ACTIVE') conditions.push("b.quantity_available>0 AND b.expiry_date IS NOT NULL AND b.expiry_date > date('now', '+' || @days || ' days')");
+  if (status === 'EXPIRED') conditions.push(\'b.quantity_available>0 AND b.expiry_date < date('now')\');
+  if (status === 'EXPIRING_SOON') conditions.push(\'b.quantity_available>0 AND b.expiry_date >= date('now') AND b.expiry_date <= date('now', '+' || @days || ' days')\');
+  if (status === 'ACTIVE') conditions.push(\'b.quantity_available>0 AND b.expiry_date IS NOT NULL AND b.expiry_date > date('now', '+' || @days || ' days')\');
   const where = conditions.length ? 'WHERE ' + conditions.join(' AND ') : '';
   const batches = db.prepare(`
     SELECT b.*, p.sku, p.name AS product_name, s.name AS supplier_name,
@@ -157,7 +157,7 @@ function issueProductQuantityFefo(payload = {}) {
       'SELECT b.*,w.code AS warehouse_code,w.name AS warehouse_name ' +
       'FROM product_batches b JOIN warehouses w ON w.id=b.warehouse_id ' +
       'WHERE b.product_id=? AND b.quantity_available>0 ' +
-      'AND (b.expiry_date IS NULL OR date(b.expiry_date)>=date("now")) ' +
+      'AND (b.expiry_date IS NULL OR date(b.expiry_date)>=date(\'now\')) ' +
       (warehouseId === null ? '' : 'AND b.warehouse_id=? ') +
       'ORDER BY CASE WHEN b.expiry_date IS NULL THEN 1 ELSE 0 END,b.expiry_date,b.received_at,b.id'
     ).all(...(warehouseId === null ? [productId] : [productId, warehouseId]));
