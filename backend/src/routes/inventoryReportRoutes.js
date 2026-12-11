@@ -14,5 +14,6 @@ router.get('/supplier-lead-times', asyncHandler(controller.supplierLeadTimes));
 router.get('/warehouse-transfer-performance', asyncHandler(controller.warehouseTransferPerformance));
 router.get('/batch-expiry-exposure', asyncHandler(controller.batchExpiryExposure));
 router.get('/cycle-count-accuracy', asyncHandler(controller.cycleCountAccuracy));
+router.get('/reservation-utilization', asyncHandler(controller.reservationUtilization));
 
 module.exports = router;
