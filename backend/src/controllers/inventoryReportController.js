@@ -21,6 +21,7 @@ const batchLifecycleAnalysisService = require('../services/batchLifecycleAnalysi
 const historicalStockoutAnalysisService = require('../services/historicalStockoutAnalysisService');
 const purchaseCostVarianceService = require('../services/purchaseCostVarianceService');
 const demandForecastBacktestService = require('../services/demandForecastBacktestService');
+const warehouseStockValuationService = require('../services/warehouseStockValuationService');
 
 function valuation(req, res) {
   res.json(service.getInventoryValuation(req.query));
@@ -118,4 +119,8 @@ function demandForecastBacktest(req, res) {
   res.json(demandForecastBacktestService.getDemandForecastBacktest(req.query));
 }
 
-module.exports = { valuation, aging, movementTrends, demandForecast, abcAnalysis, inventoryTurnover, stockReconciliation, supplierLeadTimes, warehouseTransferPerformance, batchExpiryExposure, cycleCountAccuracy, reservationUtilization, inventoryDisposalAnalysis, productPriceTrends, supplierReturnsAnalysis, demandPatternAnalysis, stockMovementReasons, purchaseOrderSpend, leadTimeReplenishmentPlan, inventoryCategoryPerformance, batchLifecycleAnalysis, historicalStockoutAnalysis, purchaseCostVariance, demandForecastBacktest };
+function warehouseStockValuation(req, res) {
+  res.json(warehouseStockValuationService.getWarehouseStockValuation(req.query));
+}
+
+module.exports = { valuation, aging, movementTrends, demandForecast, abcAnalysis, inventoryTurnover, stockReconciliation, supplierLeadTimes, warehouseTransferPerformance, batchExpiryExposure, cycleCountAccuracy, reservationUtilization, inventoryDisposalAnalysis, productPriceTrends, supplierReturnsAnalysis, demandPatternAnalysis, stockMovementReasons, purchaseOrderSpend, leadTimeReplenishmentPlan, inventoryCategoryPerformance, batchLifecycleAnalysis, historicalStockoutAnalysis, purchaseCostVariance, demandForecastBacktest, warehouseStockValuation };
