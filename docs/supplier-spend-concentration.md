@@ -19,6 +19,7 @@ Draft and cancelled purchase orders are excluded by default. All figures are der
 - Concentration index: sum of squared supplier spend shares on a 0–10,000 scale.
 - Top supplier and top-three shares: portion of spend represented by the largest suppliers.
 - Category concentration: the same metrics calculated independently within each product category.
+- Monthly concentration trend: monthly supplier counts, top-supplier share, concentration index, and leading supplier, calculated independently for each order month.
 - Single-source exposure: products associated with exactly one supplier in the selected PO history.
 - Fulfillment: received units divided by ordered units; this is descriptive and does not determine concentration.
 
