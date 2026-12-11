@@ -102,3 +102,65 @@ test('returns empty, well-defined metrics when no purchase history matches', () 
   assert.deepEqual(result.products, []);
   assert.deepEqual(result.monthly_spend, []);
 });
+
+test('reports concentration changes across months without mixing monthly supplier shares', () => {
+  const supplierA = addSupplier('TREND-A');
+  const supplierB = addSupplier('TREND-B');
+  const product = addProduct('TREND', 'Diagnostics');
+  addOrder('TREND-A1', supplierA, product, '2026-07-02', 10, 10);
+  addOrder('TREND-A2', supplierA, product, '2026-08-02', 5, 10);
+  addOrder('TREND-B2', supplierB, product, '2026-08-03', 5, 10);
+  const result = service.getSupplierSpendConcentration();
+  const july = result.monthly_concentration.find((row) => row.month === '2026-07');
+  const august = result.monthly_concentration.find((row) => row.month === '2026-08');
+  assert.equal(july.supplier_count, 1);
+  assert.equal(july.supplier_concentration_index, 10000);
+  assert.equal(august.supplier_count, 2);
+  assert.equal(august.supplier_concentration_index, 5000);
+  assert.equal(august.top_supplier_share_percent, 50);
+  assert.equal(august.leading_supplier.supplier_id, supplierA);
+});
+
+test('calculates concentration from monetary spend rather than unit counts', () => {
+  const supplierA = addSupplier('WEIGHT-A');
+  const supplierB = addSupplier('WEIGHT-B');
+  const productA = addProduct('WEIGHT-A', 'Devices');
+  const productB = addProduct('WEIGHT-B', 'Devices');
+  addOrder('WEIGHT-A', supplierA, productA, '2026-09-01', 1, 80);
+  addOrder('WEIGHT-B', supplierB, productB, '2026-09-02', 20, 1);
+  const result = service.getSupplierSpendConcentration();
+  assert.equal(result.concentration.total_spend, 100);
+  assert.equal(result.concentration.top_supplier_share_percent, 80);
+  assert.equal(result.concentration.supplier_concentration_index, 6800);
+  assert.equal(result.summary.ordered_units, 21);
+});
+
+test('supplier and product filters constrain the same underlying purchase history', () => {
+  const supplierA = addSupplier('FILTER-A');
+  const supplierB = addSupplier('FILTER-B');
+  const productA = addProduct('FILTER-A', 'Lab');
+  const productB = addProduct('FILTER-B', 'Lab');
+  addOrder('FILTER-A', supplierA, productA, '2026-10-01', 2, 25);
+  addOrder('FILTER-B', supplierB, productB, '2026-10-02', 3, 10);
+  const supplierResult = service.getSupplierSpendConcentration({ supplier_id: supplierA });
+  assert.equal(supplierResult.summary.ordered_value, 50);
+  assert.equal(supplierResult.concentration.supplier_count, 1);
+  const productResult = service.getSupplierSpendConcentration({ product_id: productB });
+  assert.equal(productResult.summary.ordered_value, 30);
+  assert.equal(productResult.products[0].product_id, productB);
+});
+
+test('paginates detail rows while retaining complete aggregate totals', () => {
+  const supplier = addSupplier('PAGE');
+  const product = addProduct('PAGE', 'Supplies');
+  addOrder('PAGE-1', supplier, product, '2026-11-01', 1, 10);
+  addOrder('PAGE-2', supplier, product, '2026-11-02', 2, 10);
+  addOrder('PAGE-3', supplier, product, '2026-11-03', 3, 10);
+  const firstPage = service.getSupplierSpendConcentration({ limit: 1, offset: 0 });
+  const secondPage = service.getSupplierSpendConcentration({ limit: 1, offset: 1 });
+  assert.equal(firstPage.purchase_order_lines.length, 1);
+  assert.equal(secondPage.purchase_order_lines.length, 1);
+  assert.equal(firstPage.pagination.total, 3);
+  assert.equal(firstPage.summary.ordered_value, 60);
+  assert.equal(secondPage.summary.ordered_value, 60);
+});
