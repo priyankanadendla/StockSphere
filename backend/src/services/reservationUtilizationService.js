@@ -40,9 +40,19 @@ function getReservationUtilization(options = {}) {
     'FROM stock_reservations r JOIN products p ON p.id=r.product_id ' + where +
     ' ORDER BY r.created_at DESC,r.id DESC'
   ).all(params);
+  const productIds = [...new Set(reservations.map((row) => row.product_id))];
   const activeByProduct = new Map();
-  for (const row of reservations) {
-    if (row.currently_active) activeByProduct.set(row.product_id, (activeByProduct.get(row.product_id) || 0) + row.reserved_quantity);
+  const activeReservationCounts = new Map();
+  if (productIds.length) {
+    const activeRows = db.prepare(
+      'SELECT product_id,COUNT(*) AS reservation_count,COALESCE(SUM(quantity),0) AS reserved_quantity ' +
+      'FROM stock_reservations WHERE status=\'ACTIVE\' AND (expires_at IS NULL OR datetime(expires_at)>datetime(\'now\')) ' +
+      'AND product_id IN (' + productIds.map(() => '?').join(',') + ') GROUP BY product_id'
+    ).all(...productIds);
+    for (const row of activeRows) {
+      activeByProduct.set(row.product_id, row.reserved_quantity);
+      activeReservationCounts.set(row.product_id, row.reservation_count);
+    }
   }
   const enriched = reservations.map((row) => {
     const activeReserved = activeByProduct.get(row.product_id) || 0;
@@ -58,10 +68,6 @@ function getReservationUtilization(options = {}) {
     result.reservations += 1;
     result.reserved_units += row.reserved_quantity;
     result[row.status.toLowerCase()] += 1;
-    if (row.currently_active) {
-      result.active_reserved_units += row.reserved_quantity;
-      result.active_reservations += 1;
-    }
     if (row.currently_active && row.expires_at && row.hours_to_expiry <= 24) result.expiring_within_24_hours += 1;
     return result;
   }, {
@@ -69,6 +75,8 @@ function getReservationUtilization(options = {}) {
     active_reservations: 0, active: 0, released: 0, fulfilled: 0, expired: 0,
     expiring_within_24_hours: 0
   });
+  totals.active_reserved_units = [...activeByProduct.values()].reduce((sum, value) => sum + value, 0);
+  totals.active_reservations = [...activeReservationCounts.values()].reduce((sum, value) => sum + value, 0);
   const distinctProducts = new Map();
   for (const row of enriched) {
     if (!distinctProducts.has(row.product_id)) distinctProducts.set(row.product_id, {
