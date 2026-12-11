@@ -15,19 +15,19 @@ function getOpenPurchaseOrderAging(options = {}) {
   const offset = options.offset === undefined ? 0 : Number(options.offset);
   if (!Number.isSafeInteger(limit) || limit < 1 || limit > 500) throw new ValidationError('limit must be between 1 and 500');
   if (!Number.isSafeInteger(offset) || offset < 0 || offset > 1000000) throw new ValidationError('offset must be between 0 and 1000000');
-  const conditions = ["po.status IN ('SENT','PARTIALLY_RECEIVED')", '(poi.quantity_ordered-poi.quantity_received)>0'];
+  const conditions = [\'po.status IN ('SENT','PARTIALLY_RECEIVED')\', '(poi.quantity_ordered-poi.quantity_received)>0'];
   const params = { supplierId, productId, minimumAge };
   if (supplierId !== null) conditions.push('po.supplier_id=@supplierId');
   if (productId !== null) conditions.push('poi.product_id=@productId');
-  conditions.push('CAST(julianday("now")-julianday(date(po.order_date)) AS INTEGER)>=@minimumAge');
-  if (overdueOnly) conditions.push("po.expected_date IS NOT NULL AND date(po.expected_date)<date('now')");
+  conditions.push('CAST(julianday(\'now\')-julianday(date(po.order_date)) AS INTEGER)>=@minimumAge');
+  if (overdueOnly) conditions.push(\'po.expected_date IS NOT NULL AND date(po.expected_date)<date('now')\');
   const rows = db.prepare(
     'SELECT po.id AS purchase_order_id,po.po_number,po.status,po.order_date,po.expected_date,' +
     's.id AS supplier_id,s.name AS supplier_name,poi.id AS line_id,poi.product_id,poi.product_sku,poi.product_name,' +
     'poi.quantity_ordered,poi.quantity_received,(poi.quantity_ordered-poi.quantity_received) AS outstanding_units,poi.unit_cost,' +
     'ROUND((poi.quantity_ordered-poi.quantity_received)*poi.unit_cost,2) AS outstanding_value,' +
-    'CAST(julianday("now")-julianday(date(po.order_date)) AS INTEGER) AS age_days,' +
-    'CASE WHEN po.expected_date IS NOT NULL THEN CAST(julianday(date("now"))-julianday(date(po.expected_date)) AS INTEGER) ELSE NULL END AS overdue_days ' +
+    'CAST(julianday(\'now\')-julianday(date(po.order_date)) AS INTEGER) AS age_days,' +
+    'CASE WHEN po.expected_date IS NOT NULL THEN CAST(julianday(date(\'now\'))-julianday(date(po.expected_date)) AS INTEGER) ELSE NULL END AS overdue_days ' +
     'FROM purchase_orders po JOIN suppliers s ON s.id=po.supplier_id ' +
     'JOIN purchase_order_items poi ON poi.purchase_order_id=po.id ' +
     'WHERE ' + conditions.join(' AND ') +
