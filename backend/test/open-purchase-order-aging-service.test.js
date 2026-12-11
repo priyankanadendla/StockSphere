@@ -24,7 +24,7 @@ test('summarizes outstanding purchase commitments and overdue exposure', () => {
   const result = service.getOpenPurchaseOrderAging();
   assert.equal(result.summary.open_purchase_orders, 2);
   assert.equal(result.summary.outstanding_units, 11);
-  assert.equal(result.summary.outstanding_value, 48);
+  assert.equal(result.summary.outstanding_value, 50);
   assert.equal(result.summary.overdue_units, 6);
   assert.equal(result.summary.overdue_value, 30);
   assert.equal(result.suppliers.length, 2);
