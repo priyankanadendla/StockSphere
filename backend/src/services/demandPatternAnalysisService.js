@@ -25,7 +25,7 @@ function getDemandPatternAnalysis(options = {}) {
     'p.reorder_level,p.unit_price,date(sm.created_at) AS movement_day,' +
     'COALESCE(SUM(ABS(sm.change_amount)),0) AS daily_outbound_units,COUNT(sm.id) AS movement_count ' +
     'FROM products p LEFT JOIN stock_movements sm ON sm.product_id=p.id AND sm.change_amount<0 ' +
-    'AND date(sm.created_at)>=date(\'now\',\'-\' || @historyDays || \' days\') AND date(sm.created_at)<=date(\'now\') ' +
+    'AND date(sm.created_at)>=date(\'now\',"-" || @historyDays || \' days\') AND date(sm.created_at)<=date(\'now\') ' +
     (conditions.length ? 'WHERE ' + conditions.join(' AND ') : '') +
     ' GROUP BY p.id,date(sm.created_at) ORDER BY p.name COLLATE NOCASE,date(sm.created_at)'
   ).all(params);
