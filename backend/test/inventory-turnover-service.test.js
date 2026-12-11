@@ -17,7 +17,7 @@ function createProduct(suffix, quantity, price) {
     quantity,
     unit_price: price
   });
-  db.prepare(\"UPDATE stock_movements SET created_at = datetime('now', '-400 days') WHERE product_id = ? AND reason = 'Initial stock'\").run(product.id);
+  db.prepare("UPDATE stock_movements SET created_at = datetime('now', '-400 days') WHERE product_id = ? AND reason = 'Initial stock'").run(product.id);
   return product;
 }
 
