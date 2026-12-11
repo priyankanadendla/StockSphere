@@ -51,7 +51,7 @@ function getWarehouseTransferPerformance(options = {}) {
     'dst.name AS destination_warehouse_name,dst.code AS destination_warehouse_code,' +
     'p.sku,p.name AS product_name,p.category,' +
     'ROUND(julianday(t.updated_at)-julianday(t.created_at),2) AS recorded_duration_days,' +
-    'ROUND(julianday("now")-julianday(t.created_at),2) AS age_days ' +
+    'ROUND(julianday(\'now\')-julianday(t.created_at),2) AS age_days ' +
     'FROM warehouse_transfers t ' +
     'JOIN warehouses src ON src.id=t.source_warehouse_id ' +
     'JOIN warehouses dst ON dst.id=t.destination_warehouse_id ' +
