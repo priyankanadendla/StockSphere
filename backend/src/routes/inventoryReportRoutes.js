@@ -9,5 +9,6 @@ router.get('/movement-trends', asyncHandler(controller.movementTrends));
 router.get('/demand-forecast', asyncHandler(controller.demandForecast));
 router.get('/abc-analysis', asyncHandler(controller.abcAnalysis));
 router.get('/inventory-turnover', asyncHandler(controller.inventoryTurnover));
+router.get('/stock-reconciliation', asyncHandler(controller.stockReconciliation));
 
 module.exports = router;
