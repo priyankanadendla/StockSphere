@@ -35,8 +35,8 @@ function getReservationUtilization(options = {}) {
   const reservations = db.prepare(
     'SELECT r.id,r.product_id,p.sku,p.name AS product_name,p.quantity AS on_hand_quantity,' +
     'r.order_reference,r.quantity AS reserved_quantity,r.status,r.expires_at,r.created_at,r.updated_at,' +
-    'CASE WHEN r.status="ACTIVE" AND (r.expires_at IS NULL OR datetime(r.expires_at)>datetime("now")) THEN 1 ELSE 0 END AS currently_active,' +
-    'CASE WHEN r.expires_at IS NOT NULL THEN ROUND(julianday(r.expires_at)-julianday("now"),2) ELSE NULL END AS hours_to_expiry ' +
+    'CASE WHEN r.status=\'ACTIVE\' AND (r.expires_at IS NULL OR datetime(r.expires_at)>datetime(\'now\')) THEN 1 ELSE 0 END AS currently_active,' +
+    'CASE WHEN r.expires_at IS NOT NULL THEN ROUND(julianday(r.expires_at)-julianday(\'now\'),2) ELSE NULL END AS hours_to_expiry ' +
     'FROM stock_reservations r JOIN products p ON p.id=r.product_id ' + where +
     ' ORDER BY r.created_at DESC,r.id DESC'
   ).all(params);

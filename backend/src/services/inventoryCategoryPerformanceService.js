@@ -20,19 +20,19 @@ function getInventoryCategoryPerformance(options = {}) {
     'SUM(CASE WHEN p.quantity=0 THEN 1 ELSE 0 END) AS out_of_stock_products,' +
     'SUM(CASE WHEN p.quantity>0 AND p.quantity<=p.reorder_level THEN 1 ELSE 0 END) AS low_stock_products,' +
     '(SELECT COALESCE(SUM(ABS(sm.change_amount)),0) FROM stock_movements sm JOIN products px ON px.id=sm.product_id ' +
-    'WHERE px.category=p.category AND sm.change_amount<0 AND date(sm.created_at)>=date("now","-" || @historyDays || " days") ' +
-    'AND date(sm.created_at)<=date("now")) AS outbound_units,' +
+    'WHERE px.category=p.category AND sm.change_amount<0 AND date(sm.created_at)>=date(\'now\',"-" || @historyDays || \' days\') ' +
+    'AND date(sm.created_at)<=date(\'now\')) AS outbound_units,' +
     '(SELECT COALESCE(SUM(sm.change_amount),0) FROM stock_movements sm JOIN products px ON px.id=sm.product_id ' +
-    'WHERE px.category=p.category AND sm.change_amount>0 AND date(sm.created_at)>=date("now","-" || @historyDays || " days") ' +
-    'AND date(sm.created_at)<=date("now")) AS inbound_units,' +
+    'WHERE px.category=p.category AND sm.change_amount>0 AND date(sm.created_at)>=date(\'now\',"-" || @historyDays || \' days\') ' +
+    'AND date(sm.created_at)<=date(\'now\')) AS inbound_units,' +
     '(SELECT COUNT(DISTINCT px.id) FROM products px WHERE px.category=p.category AND NOT EXISTS ' +
     '(SELECT 1 FROM stock_movements sm WHERE sm.product_id=px.id AND sm.change_amount<0 ' +
-    'AND date(sm.created_at)>=date("now","-" || @historyDays || " days") AND date(sm.created_at)<=date("now"))) AS products_without_demand_history,' +
+    'AND date(sm.created_at)>=date(\'now\',"-" || @historyDays || \' days\') AND date(sm.created_at)<=date(\'now\'))) AS products_without_demand_history,' +
     '(SELECT COALESCE(SUM(b.quantity_available),0) FROM product_batches b JOIN products px ON px.id=b.product_id ' +
-    'WHERE px.category=p.category AND b.quantity_available>0 AND b.expiry_date<date("now")) AS expired_batch_units,' +
+    'WHERE px.category=p.category AND b.quantity_available>0 AND b.expiry_date<date(\'now\')) AS expired_batch_units,' +
     '(SELECT COALESCE(SUM(b.quantity_available),0) FROM product_batches b JOIN products px ON px.id=b.product_id ' +
-    'WHERE px.category=p.category AND b.quantity_available>0 AND b.expiry_date>=date("now") ' +
-    'AND b.expiry_date<=date("now","+30 days")) AS expiring_within_30_days_units ' +
+    'WHERE px.category=p.category AND b.quantity_available>0 AND b.expiry_date>=date(\'now\') ' +
+    'AND b.expiry_date<=date(\'now\',\'+30 days\')) AS expiring_within_30_days_units ' +
     'FROM products p ' + where + ' GROUP BY p.category ORDER BY retail_inventory_value DESC,p.category COLLATE NOCASE'
   ).all(params).map((row) => {
     const averageDailyOutbound = row.outbound_units / historyDays;

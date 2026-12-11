@@ -65,8 +65,8 @@ function getInventoryTurnover(options = {}) {
     '(SELECT MAX(history.created_at) FROM stock_movements history ' +
     ' WHERE history.product_id = p.id AND history.change_amount < 0) AS last_outbound_at ' +
     'FROM products p LEFT JOIN stock_movements sm ON sm.product_id = p.id ' +
-    'AND date(sm.created_at) >= date("now", "-" || @periodDays || " days") ' +
-    'AND date(sm.created_at) <= date("now") ' +
+    'AND date(sm.created_at) >= date(\'now\', "-" || @periodDays || \' days\') ' +
+    'AND date(sm.created_at) <= date(\'now\') ' +
     filters.where +
     ' GROUP BY p.id ORDER BY p.name COLLATE NOCASE, p.sku COLLATE NOCASE'
   ).all(filters.params);

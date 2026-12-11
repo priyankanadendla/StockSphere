@@ -25,7 +25,7 @@ function getHistoricalStockoutAnalysis(options = {}) {
     'SUM(CASE WHEN sm.change_amount<0 THEN ABS(sm.change_amount) ELSE 0 END) AS outbound_units,' +
     'SUM(sm.change_amount) AS net_change,COUNT(*) AS movement_count ' +
     'FROM stock_movements sm WHERE date(sm.created_at)>=date(@startDate) ' +
-    'AND date(sm.created_at)<=date("now") ' + movementFilter +
+    'AND date(sm.created_at)<=date(\'now\') ' + movementFilter +
     ' GROUP BY sm.product_id,date(sm.created_at)'
   ).all(productId === null ? { startDate } : { startDate, productId });
   const movementByProduct = new Map();
