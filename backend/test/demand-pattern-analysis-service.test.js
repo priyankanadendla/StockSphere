@@ -9,7 +9,7 @@ const { ValidationError, NotFoundError } = require('../src/utils/errors');
 
 function addProduct(suffix) {
   return Number(db.prepare('INSERT INTO products(sku,name,category,quantity,unit_price) VALUES(?,?,?,?,?)')
-    .run('DP-' + suffix + '-' + Date.now(), 'Demand product ' + suffix, 'Demand Test', 20, 3).lastInsertRowid);
+    .run('DP-' + suffix + '-' + Date.now(), 'Demand product ' + suffix, (suffix === 'NONE' ? 'No History' : 'Demand Test'), 20, 3).lastInsertRowid);
 }
 function addOutbound(productId, units, daysAgo) {
   db.prepare('INSERT INTO stock_movements(product_id,change_amount,reason,created_at) VALUES(?,?,?,datetime("now",?))')
@@ -31,9 +31,10 @@ test('includes zero-demand days when classifying variability', () => {
 
 test('returns an explicit no-history state and validates filters', () => {
   addProduct('NONE');
-  const result = service.getDemandPatternAnalysis({ history_days: 7 });
-  assert.equal(result.products.length, 0);
-  assert.equal(result.summary.products, 0);
+  const result = service.getDemandPatternAnalysis({ history_days: 7, category: 'No History' });
+  assert.equal(result.products.length, 1);
+  assert.equal(result.products[0].pattern, 'NO_OUTBOUND_HISTORY');
+  assert.equal(result.summary.products, 1);
   assert.throws(() => service.getDemandPatternAnalysis({ history_days: 2 }), ValidationError);
   assert.throws(() => service.getDemandPatternAnalysis({ product_id: 999999 }), NotFoundError);
   assert.throws(() => service.getDemandPatternAnalysis({ supplier_id: -1 }), ValidationError);
