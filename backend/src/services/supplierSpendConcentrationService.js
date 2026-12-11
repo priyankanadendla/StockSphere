@@ -93,6 +93,7 @@ function getSupplierSpendConcentration(options = {}) {
   const categorySupplierMap = new Map();
   const productMap = new Map();
   const monthMap = new Map();
+  const monthlySupplierMap = new Map();
   const totals = {
     purchase_order_lines: 0, purchase_orders: new Set(), ordered_units: 0,
     received_units: 0, ordered_value: 0, received_value: 0
@@ -150,6 +151,14 @@ function getSupplierSpendConcentration(options = {}) {
     if (!monthMap.has(month)) monthMap.set(month, { month, ordered_value: 0, purchase_order_lines: 0 });
     monthMap.get(month).ordered_value += row.ordered_value;
     monthMap.get(month).purchase_order_lines += 1;
+    if (!monthlySupplierMap.has(month)) monthlySupplierMap.set(month, new Map());
+    const monthlySuppliers = monthlySupplierMap.get(month);
+    if (!monthlySuppliers.has(row.supplier_id)) {
+      monthlySuppliers.set(row.supplier_id, {
+        supplier_id: row.supplier_id, supplier_name: row.supplier_name, ordered_value: 0
+      });
+    }
+    monthlySuppliers.get(row.supplier_id).ordered_value += row.ordered_value;
   }
 
   const supplierRows = [...supplierMap.values()].map((row) => ({
@@ -186,6 +195,19 @@ function getSupplierSpendConcentration(options = {}) {
     purchase_order_lines: row.purchase_order_lines
   })).sort((a, b) => a.month.localeCompare(b.month));
 
+  const monthlyConcentration = [...monthlySupplierMap.entries()].map(([month, suppliers]) => {
+    const metrics = concentrationMetrics([...suppliers.values()]);
+    return {
+      month,
+      total_spend: metrics.total_spend,
+      supplier_count: metrics.supplier_count,
+      top_supplier_share_percent: metrics.top_supplier_share_percent,
+      supplier_concentration_index: metrics.supplier_concentration_index,
+      concentration_band: metrics.concentration_band,
+      leading_supplier: metrics.suppliers[0] || null
+    };
+  }).sort((a, b) => a.month.localeCompare(b.month));
+
   const totalOrderedValue = round(totals.ordered_value);
   const totalReceivedValue = round(totals.received_value);
   const singleSourceProducts = productRows.filter((row) => row.sourcing_status === 'SINGLE_SOURCE');
@@ -202,6 +224,7 @@ function getSupplierSpendConcentration(options = {}) {
     categories: categoryRows,
     products: productRows.slice(0, limit),
     monthly_spend: months,
+    monthly_concentration: monthlyConcentration,
     purchase_order_lines: rows.slice(offset, offset + limit),
     summary: {
       purchase_order_lines: totals.purchase_order_lines,
