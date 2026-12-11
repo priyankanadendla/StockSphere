@@ -10,5 +10,6 @@ router.get('/demand-forecast', asyncHandler(controller.demandForecast));
 router.get('/abc-analysis', asyncHandler(controller.abcAnalysis));
 router.get('/inventory-turnover', asyncHandler(controller.inventoryTurnover));
 router.get('/stock-reconciliation', asyncHandler(controller.stockReconciliation));
+router.get('/supplier-lead-times', asyncHandler(controller.supplierLeadTimes));
 
 module.exports = router;
