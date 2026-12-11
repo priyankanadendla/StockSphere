@@ -47,7 +47,8 @@ function getStockReconciliation(options = {}) {
     'SELECT COUNT(*) AS total_products,COALESCE(SUM(product_quantity),0) AS product_quantity,' +
     'COALESCE(SUM(batch_quantity),0) AS batch_quantity,COALESCE(SUM(warehouse_quantity),0) AS warehouse_quantity,' +
     'COALESCE(SUM(CASE WHEN product_quantity<>batch_quantity THEN 1 ELSE 0 END),0) AS product_batch_mismatches,' +
-    'COALESCE(SUM(CASE WHEN batch_quantity<>warehouse_quantity THEN 1 ELSE 0 END),0) AS batch_warehouse_mismatches ' +
+    'COALESCE(SUM(CASE WHEN batch_quantity<>warehouse_quantity THEN 1 ELSE 0 END),0) AS batch_warehouse_mismatches,' +
+    'COALESCE(SUM(CASE WHEN product_quantity=batch_quantity AND batch_quantity=warehouse_quantity THEN 1 ELSE 0 END),0) AS matched_products ' +
     'FROM (' + baseSql + ')'
   ).get(params);
   const products = db.prepare(
@@ -84,7 +85,6 @@ function getStockReconciliation(options = {}) {
     products,
     summary: {
       ...summary,
-      matched_products: summary.total_products - summary.product_batch_mismatches - summary.batch_warehouse_mismatches,
       discrepancy_count: summary.product_batch_mismatches + summary.batch_warehouse_mismatches
     },
     pagination: { limit, offset, returned: products.length },
