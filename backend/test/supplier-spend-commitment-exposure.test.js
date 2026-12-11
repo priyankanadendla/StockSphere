@@ -70,3 +70,22 @@ test('reports zero commitment exposure when supplier history contains only recei
   assert.equal(supplier.overdue_commitment_value, 0);
   assert.equal(supplier.overdue_purchase_order_count, 0);
 });
+
+test('counts an overdue purchase order once when it contains multiple product lines', () => {
+  const supplierId = createSupplier();
+  const productA = createProduct();
+  const productB = createProduct();
+  const orderId = Number(db.prepare(
+    'INSERT INTO purchase_orders(po_number,supplier_id,status,order_date,expected_date,subtotal) VALUES(?,?,?,?,?,?)'
+  ).run('PO-COMMIT-MULTI-' + (++sequence), supplierId, 'SENT', '2026-12-01', '2026-12-01', 50).lastInsertRowid);
+  for (const [productId, suffix, quantity, cost] of [[productA, 'A', 3, 10], [productB, 'B', 4, 5]]) {
+    db.prepare(
+      'INSERT INTO purchase_order_items(purchase_order_id,product_id,product_sku,product_name,quantity_ordered,quantity_received,unit_cost,line_total) VALUES(?,?,?,?,?,?,?,?)'
+    ).run(orderId, productId, 'MULTI-' + suffix, 'Multi line ' + suffix, quantity, 0, cost, quantity * cost);
+  }
+  const result = service.getSupplierSpendConcentration({ from: '2026-12-01', to: '2026-12-31' });
+  const supplier = result.concentration.suppliers[0];
+  assert.equal(supplier.overdue_commitment_units, 7);
+  assert.equal(supplier.overdue_commitment_value, 50);
+  assert.equal(supplier.overdue_purchase_order_count, 1);
+});
