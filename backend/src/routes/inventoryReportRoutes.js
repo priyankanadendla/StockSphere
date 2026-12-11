@@ -6,5 +6,6 @@ const router = express.Router();
 router.get('/inventory-valuation', asyncHandler(controller.valuation));
 router.get('/stock-aging', asyncHandler(controller.aging));
 router.get('/movement-trends', asyncHandler(controller.movementTrends));
+router.get('/demand-forecast', asyncHandler(controller.demandForecast));
 
 module.exports = router;
