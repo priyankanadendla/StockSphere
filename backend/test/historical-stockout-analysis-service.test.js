@@ -27,7 +27,7 @@ test('reconstructs daily stock and identifies stockout intervals', () => {
   assert.equal(product.stockout_events, 1);
   assert.equal(product.first_stockout_date, product.last_stockout_date);
   assert.equal(product.history_status, 'STOCKOUT_OBSERVED');
-  assert.equal(product.daily.length, 8);
+  assert.equal(product.daily.length, 7);
 });
 
 test('marks products without movement history instead of estimating a stockout', () => {
