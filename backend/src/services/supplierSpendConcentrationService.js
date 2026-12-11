@@ -78,7 +78,7 @@ function getSupplierSpendConcentration(options = {}) {
   const where = 'WHERE ' + conditions.join(' AND ');
 
   const rows = db.prepare(
-    'SELECT po.id AS purchase_order_id,po.po_number,po.status,po.order_date,' +
+    'SELECT po.id AS purchase_order_id,po.po_number,po.status,po.order_date,po.expected_date,' +
     's.id AS supplier_id,s.name AS supplier_name,poi.id AS line_id,poi.product_id,' +
     'poi.product_sku,poi.product_name,p.category,poi.quantity_ordered,poi.quantity_received,' +
     'poi.unit_cost,poi.line_total AS ordered_value,' +
@@ -111,7 +111,10 @@ function getSupplierSpendConcentration(options = {}) {
       supplierMap.set(row.supplier_id, {
         supplier_id: row.supplier_id, supplier_name: row.supplier_name,
         purchase_orders: new Set(), line_items: 0, ordered_units: 0,
-        received_units: 0, ordered_value: 0, received_value: 0
+        received_units: 0, ordered_value: 0, received_value: 0,
+        open_commitment_units: 0, open_commitment_value: 0,
+        overdue_commitment_units: 0, overdue_commitment_value: 0,
+        overdue_purchase_orders: new Set()
       });
     }
     const supplier = supplierMap.get(row.supplier_id);
@@ -121,6 +124,17 @@ function getSupplierSpendConcentration(options = {}) {
     supplier.received_units += row.quantity_received;
     supplier.ordered_value += row.ordered_value;
     supplier.received_value += row.received_value;
+    if (['SENT', 'PARTIALLY_RECEIVED'].includes(row.status)) {
+      const outstandingUnits = Math.max(0, row.quantity_ordered - row.quantity_received);
+      const outstandingValue = outstandingUnits * row.unit_cost;
+      supplier.open_commitment_units += outstandingUnits;
+      supplier.open_commitment_value += outstandingValue;
+      if (outstandingUnits > 0 && row.expected_date && row.expected_date < new Date().toISOString().slice(0, 10)) {
+        supplier.overdue_commitment_units += outstandingUnits;
+        supplier.overdue_commitment_value += outstandingValue;
+        supplier.overdue_purchase_orders.add(row.purchase_order_id);
+      }
+    }
 
     const category = row.category || 'UNCATEGORIZED';
     if (!categorySupplierMap.has(category)) categorySupplierMap.set(category, new Map());
@@ -166,7 +180,12 @@ function getSupplierSpendConcentration(options = {}) {
     purchase_order_count: row.purchase_orders.size, line_items: row.line_items,
     ordered_units: row.ordered_units, received_units: row.received_units,
     ordered_value: round(row.ordered_value), received_value: round(row.received_value),
-    fulfillment_percent: row.ordered_units ? round(row.received_units / row.ordered_units * 100, 1) : 0
+    fulfillment_percent: row.ordered_units ? round(row.received_units / row.ordered_units * 100, 1) : 0,
+    open_commitment_units: row.open_commitment_units,
+    open_commitment_value: round(row.open_commitment_value),
+    overdue_commitment_units: row.overdue_commitment_units,
+    overdue_commitment_value: round(row.overdue_commitment_value),
+    overdue_purchase_order_count: row.overdue_purchase_orders.size
   }));
   const overall = concentrationMetrics(supplierRows);
   const categoryRows = [...categorySupplierMap.entries()].map(([category, supplierValues]) => {
