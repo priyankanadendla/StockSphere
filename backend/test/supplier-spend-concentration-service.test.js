@@ -37,7 +37,7 @@ test('calculates supplier spend shares and concentration index from recorded PO 
   const product = addProduct('SHARED', 'Medicines');
   addOrder('A1', supplierA, product, '2026-01-10', 10, 10);
   addOrder('B1', supplierB, product, '2026-02-10', 10, 10);
-  const result = service.getSupplierSpendConcentration();
+  const result = service.getSupplierSpendConcentration({ from: '2026-01-01', to: '2026-02-28' });
   assert.equal(result.concentration.total_spend, 200);
   assert.equal(result.concentration.supplier_count, 2);
   assert.equal(result.concentration.top_supplier_share_percent, 50);
@@ -56,7 +56,7 @@ test('identifies category concentration and single-source product exposure', () 
   addOrder('CAT-A', supplierA, medicine, '2026-03-01', 10, 20);
   addOrder('CAT-B', supplierB, medicine, '2026-03-02', 10, 20);
   addOrder('CAT-E', supplierA, equipment, '2026-03-03', 2, 100);
-  const result = service.getSupplierSpendConcentration();
+  const result = service.getSupplierSpendConcentration({ from: '2026-03-01', to: '2026-03-31' });
   const medicines = result.categories.find((row) => row.category === 'Medicines');
   const equipmentRow = result.categories.find((row) => row.category === 'Equipment');
   assert.equal(medicines.supplier_count, 2);
@@ -110,7 +110,7 @@ test('reports concentration changes across months without mixing monthly supplie
   addOrder('TREND-A1', supplierA, product, '2026-07-02', 10, 10);
   addOrder('TREND-A2', supplierA, product, '2026-08-02', 5, 10);
   addOrder('TREND-B2', supplierB, product, '2026-08-03', 5, 10);
-  const result = service.getSupplierSpendConcentration();
+  const result = service.getSupplierSpendConcentration({ from: '2026-07-01', to: '2026-08-31' });
   const july = result.monthly_concentration.find((row) => row.month === '2026-07');
   const august = result.monthly_concentration.find((row) => row.month === '2026-08');
   assert.equal(july.supplier_count, 1);
@@ -128,7 +128,7 @@ test('calculates concentration from monetary spend rather than unit counts', () 
   const productB = addProduct('WEIGHT-B', 'Devices');
   addOrder('WEIGHT-A', supplierA, productA, '2026-09-01', 1, 80);
   addOrder('WEIGHT-B', supplierB, productB, '2026-09-02', 20, 1);
-  const result = service.getSupplierSpendConcentration();
+  const result = service.getSupplierSpendConcentration({ from: '2026-09-01', to: '2026-09-30' });
   assert.equal(result.concentration.total_spend, 100);
   assert.equal(result.concentration.top_supplier_share_percent, 80);
   assert.equal(result.concentration.supplier_concentration_index, 6800);
@@ -142,10 +142,10 @@ test('supplier and product filters constrain the same underlying purchase histor
   const productB = addProduct('FILTER-B', 'Lab');
   addOrder('FILTER-A', supplierA, productA, '2026-10-01', 2, 25);
   addOrder('FILTER-B', supplierB, productB, '2026-10-02', 3, 10);
-  const supplierResult = service.getSupplierSpendConcentration({ supplier_id: supplierA });
+  const supplierResult = service.getSupplierSpendConcentration({ supplier_id: supplierA, from: '2026-10-01', to: '2026-10-31' });
   assert.equal(supplierResult.summary.ordered_value, 50);
   assert.equal(supplierResult.concentration.supplier_count, 1);
-  const productResult = service.getSupplierSpendConcentration({ product_id: productB });
+  const productResult = service.getSupplierSpendConcentration({ product_id: productB, from: '2026-10-01', to: '2026-10-31' });
   assert.equal(productResult.summary.ordered_value, 30);
   assert.equal(productResult.products[0].product_id, productB);
 });
@@ -156,8 +156,8 @@ test('paginates detail rows while retaining complete aggregate totals', () => {
   addOrder('PAGE-1', supplier, product, '2026-11-01', 1, 10);
   addOrder('PAGE-2', supplier, product, '2026-11-02', 2, 10);
   addOrder('PAGE-3', supplier, product, '2026-11-03', 3, 10);
-  const firstPage = service.getSupplierSpendConcentration({ limit: 1, offset: 0 });
-  const secondPage = service.getSupplierSpendConcentration({ limit: 1, offset: 1 });
+  const firstPage = service.getSupplierSpendConcentration({ limit: 1, offset: 0, from: '2026-11-01', to: '2026-11-30' });
+  const secondPage = service.getSupplierSpendConcentration({ limit: 1, offset: 1, from: '2026-11-01', to: '2026-11-30' });
   assert.equal(firstPage.purchase_order_lines.length, 1);
   assert.equal(secondPage.purchase_order_lines.length, 1);
   assert.equal(firstPage.pagination.total, 3);
