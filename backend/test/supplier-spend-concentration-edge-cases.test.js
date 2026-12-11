@@ -93,3 +93,19 @@ test('does not count a supplier twice within a category concentration group', ()
   assert.equal(category.supplier_concentration_index, 10000);
   assert.equal(category.total_spend, 25);
 });
+
+test('separates ordered commitment from received value for partial receipts', () => {
+  const s = supplier('PARTIAL');
+  const p = product('PARTIAL', 'Partials');
+  const po = Number(db.prepare(
+    'INSERT INTO purchase_orders(po_number,supplier_id,status,order_date,expected_date,subtotal) VALUES(?,?,?,?,?,?)'
+  ).run('EDGE-PARTIAL-' + (++sequence), s, 'PARTIALLY_RECEIVED', '2026-06-10', '2026-06-20', 120).lastInsertRowid);
+  db.prepare(
+    'INSERT INTO purchase_order_items(purchase_order_id,product_id,product_sku,product_name,quantity_ordered,quantity_received,unit_cost,line_total) VALUES(?,?,?,?,?,?,?,?)'
+  ).run(po, p, 'EDGE-PARTIAL', 'Partial item', 12, 4, 10, 120);
+  const result = getSupplierSpendConcentration();
+  assert.equal(result.concentration.total_spend, 120);
+  assert.equal(result.summary.received_value, 40);
+  assert.equal(result.summary.fulfillment_percent, 33.3);
+  assert.equal(result.concentration.suppliers[0].fulfillment_percent, 33.3);
+});
