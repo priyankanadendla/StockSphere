@@ -12,7 +12,7 @@ function getDemandPatternAnalysis(options = {}) {
     if (id !== null && (!Number.isSafeInteger(id) || id < 1)) throw new ValidationError(field + ' must be a positive whole number');
     if (id !== null && !db.prepare('SELECT id FROM ' + table + ' WHERE id=?').get(id)) throw new NotFoundError(field.replace('_id', '') + ' not found');
   }
-  const conditions = ['sm.change_amount<0', 'date(sm.created_at)>=date("now","-" || @historyDays || " days")', 'date(sm.created_at)<=date("now")'];
+  const conditions = [];
   const params = { historyDays, productId, supplierId };
   if (productId !== null) conditions.push('p.id=@productId');
   if (supplierId !== null) conditions.push('p.supplier_id=@supplierId');
@@ -23,15 +23,16 @@ function getDemandPatternAnalysis(options = {}) {
   const rows = db.prepare(
     'SELECT p.id AS product_id,p.sku,p.name AS product_name,p.category,p.quantity AS current_quantity,' +
     'p.reorder_level,p.unit_price,date(sm.created_at) AS movement_day,' +
-    'SUM(ABS(sm.change_amount)) AS daily_outbound_units,COUNT(sm.id) AS movement_count ' +
-    'FROM stock_movements sm JOIN products p ON p.id=sm.product_id ' +
-    'WHERE ' + conditions.join(' AND ') +
+    'COALESCE(SUM(ABS(sm.change_amount)),0) AS daily_outbound_units,COUNT(sm.id) AS movement_count ' +
+    'FROM products p LEFT JOIN stock_movements sm ON sm.product_id=p.id AND sm.change_amount<0 ' +
+    'AND date(sm.created_at)>=date("now","-" || @historyDays || " days") AND date(sm.created_at)<=date("now") ' +
+    (conditions.length ? 'WHERE ' + conditions.join(' AND ') : '') +
     ' GROUP BY p.id,date(sm.created_at) ORDER BY p.name COLLATE NOCASE,date(sm.created_at)'
   ).all(params);
   const byProduct = new Map();
   for (const row of rows) {
     if (!byProduct.has(row.product_id)) byProduct.set(row.product_id, { ...row, days: [] });
-    byProduct.get(row.product_id).days.push({
+    if (row.movement_day) byProduct.get(row.product_id).days.push({
       date: row.movement_day,
       units: row.daily_outbound_units,
       movement_count: row.movement_count
