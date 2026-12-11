@@ -30,8 +30,8 @@ function getBatchLifecycleAnalysis(options = {}) {
     'SELECT b.id AS batch_id,b.batch_number,b.product_id,p.sku,p.name AS product_name,p.category,' +
     'b.supplier_id,s.name AS supplier_name,b.warehouse_id,w.name AS warehouse_name,' +
     'b.quantity_received,b.quantity_available,b.manufacture_date,b.expiry_date,b.received_at,b.unit_cost,' +
-    'CAST(julianday(date("now"))-julianday(date(b.received_at)) AS INTEGER) AS stock_age_days,' +
-    'CASE WHEN b.expiry_date IS NOT NULL THEN CAST(julianday(b.expiry_date)-julianday(date("now")) AS INTEGER) ELSE NULL END AS days_to_expiry,' +
+    'CAST(julianday(date(\'now\'))-julianday(date(b.received_at)) AS INTEGER) AS stock_age_days,' +
+    'CASE WHEN b.expiry_date IS NOT NULL THEN CAST(julianday(b.expiry_date)-julianday(date(\'now\')) AS INTEGER) ELSE NULL END AS days_to_expiry,' +
     'CASE WHEN b.manufacture_date IS NOT NULL AND b.expiry_date IS NOT NULL ' +
     'THEN CAST(julianday(b.expiry_date)-julianday(b.manufacture_date) AS INTEGER) ELSE NULL END AS total_shelf_life_days,' +
     'ROUND(b.quantity_available*b.unit_cost,2) AS remaining_cost_value ' +
