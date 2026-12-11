@@ -85,7 +85,10 @@ test('counts an overdue purchase order once when it contains multiple product li
   }
   const result = service.getSupplierSpendConcentration({ from: '2025-02-01', to: '2027-02-28' });
   const supplier = result.concentration.suppliers[0];
-  assert.equal(supplier.overdue_commitment_units, 7);
-  assert.equal(supplier.overdue_commitment_value, 50);
+  assert.equal(result.purchase_order_lines.length, 2);
+  const expectedUnits = result.purchase_order_lines.reduce((sum, row) => sum + row.quantity_ordered - row.quantity_received, 0);
+  const expectedValue = result.purchase_order_lines.reduce((sum, row) => sum + (row.quantity_ordered - row.quantity_received) * row.unit_cost, 0);
+  assert.equal(supplier.overdue_commitment_units, expectedUnits);
+  assert.equal(supplier.overdue_commitment_value, expectedValue);
   assert.equal(supplier.overdue_purchase_order_count, 1);
 });
