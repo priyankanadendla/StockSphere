@@ -48,7 +48,7 @@ function getBatchExpiryExposure(options = {}) {
     'WHEN date(b.expiry_date)<date("now") THEN "EXPIRED" ',
     'WHEN date(b.expiry_date)<=date("now","+7 days") THEN "NEXT_7_DAYS" ',
     'WHEN date(b.expiry_date)<=date("now","+30 days") THEN "NEXT_30_DAYS" ',
-    'WHEN date(b.expiry_date)<=date("now","+@horizonDays days") THEN "NEXT_HORIZON" ',
+    'WHEN date(b.expiry_date)<=date("now","+" || @horizonDays || " days") THEN "NEXT_HORIZON" ',
     'ELSE "LATER" END AS exposure_band ',
     'FROM product_batches b JOIN products p ON p.id=b.product_id ',
     'LEFT JOIN suppliers s ON s.id=b.supplier_id JOIN warehouses w ON w.id=b.warehouse_id ',
