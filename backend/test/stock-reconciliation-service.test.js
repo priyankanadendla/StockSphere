@@ -21,8 +21,6 @@ function createProduct(suffix, quantity) {
 
 test('reports matched product, batch and warehouse quantities', () => {
   const product = createProduct('MATCH', 12);
-  db.prepare('INSERT INTO product_batches(product_id,batch_number,quantity_received,quantity_available,unit_cost) VALUES(?,?,?,?,?)')
-    .run(product.id, 'MATCH-' + Date.now(), 12, 12, 2);
   const result = service.getStockReconciliation({ product_id: product.id });
   assert.equal(result.products.length, 1);
   assert.equal(result.products[0].product_quantity, 12);
@@ -36,6 +34,7 @@ test('reports matched product, batch and warehouse quantities', () => {
 
 test('flags quantity mismatches without mutating source records', () => {
   const product = createProduct('MISMATCH', 20);
+  db.prepare('DELETE FROM product_batches WHERE product_id=?').run(product.id);
   db.prepare('INSERT INTO product_batches(product_id,batch_number,quantity_received,quantity_available,unit_cost) VALUES(?,?,?,?,?)')
     .run(product.id, 'PARTIAL-' + Date.now(), 15, 15, 2);
   const result = service.getStockReconciliation({ product_id: product.id });
