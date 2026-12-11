@@ -2,6 +2,7 @@ const service = require('../services/inventoryReportService');
 const movementTrendsService = require('../services/inventoryMovementTrendsService');
 const demandForecastService = require('../services/inventoryDemandForecastService');
 const abcAnalysisService = require('../services/inventoryAbcAnalysisService');
+const inventoryTurnoverService = require('../services/inventoryTurnoverService');
 
 function valuation(req, res) {
   res.json(service.getInventoryValuation(req.query));
@@ -23,4 +24,8 @@ function abcAnalysis(req, res) {
   res.json(abcAnalysisService.getAbcInventoryAnalysis(req.query));
 }
 
-module.exports = { valuation, aging, movementTrends, demandForecast, abcAnalysis };
+function inventoryTurnover(req, res) {
+  res.json(inventoryTurnoverService.getInventoryTurnover(req.query));
+}
+
+module.exports = { valuation, aging, movementTrends, demandForecast, abcAnalysis, inventoryTurnover };
