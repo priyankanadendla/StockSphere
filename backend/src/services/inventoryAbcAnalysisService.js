@@ -78,6 +78,7 @@ function getAbcInventoryAnalysis(options = {}) {
     const contribution = totalConsumptionValue > 0
       ? (row.consumption_value / totalConsumptionValue) * 100
       : 0;
+    const cumulativeBeforeProduct = cumulativeValue;
     cumulativeValue += row.consumption_value;
     const cumulativeContribution = totalConsumptionValue > 0
       ? (cumulativeValue / totalConsumptionValue) * 100
@@ -85,10 +86,8 @@ function getAbcInventoryAnalysis(options = {}) {
 
     let classification = 'UNCLASSIFIED';
     if (row.outbound_movement_count > 0 && totalConsumptionValue > 0) {
-      classification = cumulativeContribution <= aThreshold ? 'A'
-        : cumulativeContribution <= bThreshold ? 'B' : 'C';
-      // The highest-value item belongs to A even when it alone exceeds the A threshold.
-      if (products.length === 0) classification = 'A';
+      classification = cumulativeBeforeProduct < (totalConsumptionValue * aThreshold / 100) ? 'A'
+        : cumulativeBeforeProduct < (totalConsumptionValue * bThreshold / 100) ? 'B' : 'C';
     }
 
     return {
