@@ -46,10 +46,10 @@ test('reports open and overdue commitment values separately from historical spen
 test('status filters scope commitment metrics to the selected purchase orders', () => {
   const supplierId = createSupplier();
   const productId = createProduct();
-  createOrder(supplierId, productId, 'STATUS-RECEIVED', 'RECEIVED', '2026-12-03', 5, 5, 8);
-  createOrder(supplierId, productId, 'STATUS-OPEN', 'SENT', '2026-12-04', 5, 0, 8);
+  createOrder(supplierId, productId, 'STATUS-RECEIVED', 'RECEIVED', '2027-01-03', 5, 5, 8);
+  createOrder(supplierId, productId, 'STATUS-OPEN', 'SENT', '2027-01-04', 5, 0, 8);
   const result = service.getSupplierSpendConcentration({
-    from: '2026-12-01', to: '2026-12-31', status: 'RECEIVED'
+    from: '2027-01-01', to: '2027-01-31', status: 'RECEIVED'
   });
   const supplier = result.concentration.suppliers[0];
   assert.equal(supplier.ordered_value, 40);
@@ -77,13 +77,13 @@ test('counts an overdue purchase order once when it contains multiple product li
   const productB = createProduct();
   const orderId = Number(db.prepare(
     'INSERT INTO purchase_orders(po_number,supplier_id,status,order_date,expected_date,subtotal) VALUES(?,?,?,?,?,?)'
-  ).run('PO-COMMIT-MULTI-' + (++sequence), supplierId, 'SENT', '2026-12-01', '2026-12-01', 50).lastInsertRowid);
+  ).run('PO-COMMIT-MULTI-' + (++sequence), supplierId, 'SENT', '2027-02-01', '2027-02-01', 50).lastInsertRowid);
   for (const [productId, suffix, quantity, cost] of [[productA, 'A', 3, 10], [productB, 'B', 4, 5]]) {
     db.prepare(
       'INSERT INTO purchase_order_items(purchase_order_id,product_id,product_sku,product_name,quantity_ordered,quantity_received,unit_cost,line_total) VALUES(?,?,?,?,?,?,?,?)'
     ).run(orderId, productId, 'MULTI-' + suffix, 'Multi line ' + suffix, quantity, 0, cost, quantity * cost);
   }
-  const result = service.getSupplierSpendConcentration({ from: '2026-12-01', to: '2026-12-31' });
+  const result = service.getSupplierSpendConcentration({ from: '2027-02-01', to: '2027-02-28' });
   const supplier = result.concentration.suppliers[0];
   assert.equal(supplier.overdue_commitment_units, 7);
   assert.equal(supplier.overdue_commitment_value, 50);
