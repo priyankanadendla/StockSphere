@@ -5,16 +5,45 @@ const {
   mapDatabaseError
 } = require('../utils/errors');
 
-function listProducts(query = '') {
-  const q = String(query || '').trim();
+function listProducts(options = {}) {
+  const query = typeof options === 'string' ? options : options.q;
+  const q = String(query || '').trim().slice(0, 100);
+  const pageValue = Number.parseInt(options.page, 10);
+  const limitValue = Number.parseInt(options.limit, 10);
+  const page = Number.isInteger(pageValue) && pageValue > 0 ? pageValue : 1;
+  const limit = Number.isInteger(limitValue) && limitValue > 0
+    ? Math.min(limitValue, 100)
+    : 20;
+  const offset = (page - 1) * limit;
+  const pattern = `%${q}%`;
+  const where = q
+    ? 'WHERE p.name LIKE @pattern OR p.sku LIKE @pattern OR p.category LIKE @pattern'
+    : '';
 
-  return db.prepare(`
-    SELECT p.*,s.name supplier_name
+  const total = db.prepare(`
+    SELECT COUNT(*) AS count
     FROM products p
-    LEFT JOIN suppliers s ON s.id=p.supplier_id
-    WHERE p.name LIKE ? OR p.sku LIKE ? OR p.category LIKE ?
+    ${where}
+  `).get(q ? { pattern } : {}).count;
+
+  const products = db.prepare(`
+    SELECT p.*, s.name AS supplier_name
+    FROM products p
+    LEFT JOIN suppliers s ON s.id = p.supplier_id
+    ${where}
     ORDER BY p.id DESC
-  `).all(`%${q}%`, `%${q}%`, `%${q}%`);
+    LIMIT @limit OFFSET @offset
+  `).all({ ...(q ? { pattern } : {}), limit, offset });
+
+  return {
+    products,
+    pagination: {
+      page,
+      limit,
+      total,
+      totalPages: Math.ceil(total / limit)
+    }
+  };
 }
 
 function createProduct(payload = {}) {
