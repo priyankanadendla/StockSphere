@@ -85,7 +85,11 @@ function getReservationUtilization(options = {}) {
       active_reserved_quantity: activeByProduct.get(row.product_id) || 0
     });
   }
-  if (productId !== null && !distinctProducts.has(productId)) {\n    const product = db.prepare('SELECT id AS product_id,sku,name AS product_name,quantity AS on_hand_quantity FROM products WHERE id=?').get(productId);\n    if (product) distinctProducts.set(productId, { ...product, active_reserved_quantity: activeByProduct.get(productId) || 0 });\n  }\n  const productSummary = [...distinctProducts.values()].map((row) => ({
+  if (productId !== null && !distinctProducts.has(productId)) {
+    const product = db.prepare('SELECT id AS product_id,sku,name AS product_name,quantity AS on_hand_quantity FROM products WHERE id=?').get(productId);
+    if (product) distinctProducts.set(productId, { ...product, active_reserved_quantity: activeByProduct.get(productId) || 0 });
+  }
+  const productSummary = [...distinctProducts.values()].map((row) => ({
     ...row,
     free_to_promise_quantity: Math.max(0, row.on_hand_quantity - row.active_reserved_quantity),
     reserved_percent: row.on_hand_quantity > 0
