@@ -29,13 +29,13 @@ test('CSV serializer writes a header and stable row order', () => {
     '"SKU","Product Name","Quantity"',
     '"A-1","Keyboard","3"',
     '"B-2","Mouse","7"'
-  ].join('\\r\\n'));
+  ].join('\r\n'));
 });
 
 test('CSV serializer supports derived columns and rejects invalid inputs', () => {
   const csv = toCsv([{ quantity: 4, unit_price: 2.5 }], [
     { label: 'Stock Value', value: (row) => row.quantity * row.unit_price }
   ]);
-  assert.equal(csv, '"Stock Value"\\r\\n"10"');
+  assert.equal(csv, '"Stock Value"\r\n"10"');
   assert.throws(() => toCsv({}, []), /must be arrays/);
 });
