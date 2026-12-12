@@ -2,10 +2,7 @@
   "name": "stocksphere",
   "version": "1.0.0",
   "private": true,
-  "workspaces": [
-    "backend",
-    "frontend"
-  ],
+  "workspaces": ["backend", "frontend"],
   "scripts": {
     "install:all": "npm install",
     "dev": "concurrently \"npm run dev -w backend\" \"npm run dev -w frontend\"",
@@ -16,4 +13,4 @@
   "devDependencies": {
     "concurrently": "^9.1.2"
   }
-}\n
+}
