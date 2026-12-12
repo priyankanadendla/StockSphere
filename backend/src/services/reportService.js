@@ -157,4 +157,72 @@ function getMovementTrend(options = {}) {
   return { days, totals, trend };
 }
 
-module.exports = { getInventoryReport, getInventoryExportRows, getReorderReport, getMovementTrend };
+
+function getStockForecast(options = {}) {
+  const days = parseDays(options.days);
+  const page = Math.max(1, Number.parseInt(options.page, 10) || 1);
+  const limit = Math.min(100, Math.max(1, Number.parseInt(options.limit, 10) || 25));
+  const offset = (page - 1) * limit;
+
+  const rows = db.prepare(\`
+    SELECT p.id, p.sku, p.name, p.category, p.quantity,
+      p.reorder_level, p.unit_price,
+      COALESCE(SUM(CASE WHEN sm.change_amount < 0
+        THEN ABS(sm.change_amount) ELSE 0 END), 0) AS units_sold,
+      COUNT(DISTINCT CASE WHEN sm.change_amount < 0
+        THEN date(sm.created_at) END) AS active_sales_days,
+      s.name AS supplier_name
+    FROM products p
+    LEFT JOIN stock_movements sm
+      ON sm.product_id = p.id
+      AND date(sm.created_at) >= date('now', @window)
+    LEFT JOIN suppliers s ON s.id = p.supplier_id
+    GROUP BY p.id, p.sku, p.name, p.category, p.quantity,
+      p.reorder_level, p.unit_price, s.name
+    ORDER BY p.name COLLATE NOCASE ASC, p.id ASC
+  \`).all({ window: \`-\${days} days\` });
+
+  const forecasts = rows.map((product) => {
+    const dailyUsage = product.units_sold / days;
+    const daysUntilStockout = dailyUsage > 0
+      ? Math.floor(product.quantity / dailyUsage)
+      : null;
+    const recommendedQuantity = Math.max(
+      product.reorder_level - product.quantity,
+      0
+    );
+
+    let status = 'HEALTHY';
+    if (product.quantity === 0) status = 'OUT_OF_STOCK';
+    else if (product.quantity <= product.reorder_level) status = 'REORDER';
+    else if (daysUntilStockout !== null && daysUntilStockout <= 7) {
+      status = 'AT_RISK';
+    }
+
+    return {
+      ...product,
+      average_daily_usage: Number(dailyUsage.toFixed(2)),
+      days_until_stockout: daysUntilStockout,
+      recommended_order_quantity: recommendedQuantity,
+      estimated_restock_cost: Number((recommendedQuantity * product.unit_price).toFixed(2)),
+      status
+    };
+  });
+
+  const total = forecasts.length;
+  const summary = {
+    healthy: forecasts.filter((item) => item.status === 'HEALTHY').length,
+    at_risk: forecasts.filter((item) => item.status === 'AT_RISK').length,
+    reorder: forecasts.filter((item) => item.status === 'REORDER').length,
+    out_of_stock: forecasts.filter((item) => item.status === 'OUT_OF_STOCK').length
+  };
+
+  return {
+    days,
+    summary,
+    products: forecasts.slice(offset, offset + limit),
+    pagination: { page, limit, total, totalPages: Math.ceil(total / limit) }
+  };
+}
+
+module.exports = { getInventoryReport, getInventoryExportRows, getReorderReport, getMovementTrend, getStockForecast };
