@@ -23,3 +23,9 @@ test('reorder planning validates numeric bounds', () => {
   assert.throws(() => calculateReorderPlan({ leadTimeDays: 0 }), /leadTimeDays must be an integer/);
   assert.throws(() => calculateReorderPlan({ serviceLevel: 9 }), /serviceLevel must be between/);
 });
+
+test('demand variability includes zero-demand days in the observation window', () => {
+  const result = calculateDemandMetrics([4, 0], 4);
+  assert.equal(result.averageDailyDemand, 1);
+  assert.equal(result.dailyStandardDeviation, Math.sqrt(3));
+});
