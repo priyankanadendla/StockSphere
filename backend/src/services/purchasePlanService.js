@@ -109,9 +109,35 @@ function getSupplierPurchasePlan(options = {}) {
   };
 }
 
+
+function purchasePlanToCsv(plan) {
+  const columns = [
+    ['supplier_name', 'Supplier'],
+    ['sku', 'SKU'],
+    ['product_name', 'Product'],
+    ['days_of_cover', 'Days of cover'],
+    ['requested_quantity', 'Requested quantity'],
+    ['approved_quantity', 'Approved quantity'],
+    ['unit_price', 'Unit price'],
+    ['line_total', 'Line total'],
+    ['partially_funded', 'Partially funded']
+  ];
+  const escape = (value) => {
+    const text = value === null || value === undefined ? '' : String(value);
+    const safe = /^[=+@\\-]/.test(text) ? "'" + text : text;
+    return '"' + safe.replace(/"/g, '""') + '"';
+  };
+  const rows = Array.isArray(plan.items) ? plan.items : [];
+  return [
+    columns.map(([, label]) => escape(label)).join(','),
+    ...rows.map((row) => columns.map(([key]) => escape(row[key])).join(','))
+  ].join('\\r\\n');
+}
+
 module.exports = {
   parseBudget,
   priorityScore,
   buildSupplierPurchasePlan,
-  getSupplierPurchasePlan
+  getSupplierPurchasePlan,
+  purchasePlanToCsv
 };
