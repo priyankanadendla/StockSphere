@@ -24,7 +24,7 @@ function createProduct(suffix, quantity, price) {
 function addMovement(productId, amount, daysAgo) {
   db.prepare(
     'INSERT INTO stock_movements(product_id, change_amount, reason, note, created_at) ' +
-    'VALUES(?, ?, ?, ?, datetime("now", ?))'
+    'VALUES(?, ?, ?, ?, datetime('now', ?))'
   ).run(productId, amount, amount < 0 ? 'Sale' : 'Receipt', 'Turnover test fixture', '-' + daysAgo + ' days');
 }
 
