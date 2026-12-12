@@ -40,7 +40,7 @@ function getReservationUtilization(options = {}) {
     'FROM stock_reservations r JOIN products p ON p.id=r.product_id ' + where +
     ' ORDER BY r.created_at DESC,r.id DESC'
   ).all(params);
-  const productIds = [...new Set(reservations.map((row) => row.product_id))];
+  const productIds = [...new Set([...reservations.map((row) => row.product_id), ...(productId === null ? [] : [productId])])];
   const activeByProduct = new Map();
   const activeReservationCounts = new Map();
   if (productIds.length) {
@@ -85,7 +85,7 @@ function getReservationUtilization(options = {}) {
       active_reserved_quantity: activeByProduct.get(row.product_id) || 0
     });
   }
-  const productSummary = [...distinctProducts.values()].map((row) => ({
+  if (productId !== null && !distinctProducts.has(productId)) {\n    const product = db.prepare('SELECT id AS product_id,sku,name AS product_name,quantity AS on_hand_quantity FROM products WHERE id=?').get(productId);\n    if (product) distinctProducts.set(productId, { ...product, active_reserved_quantity: activeByProduct.get(productId) || 0 });\n  }\n  const productSummary = [...distinctProducts.values()].map((row) => ({
     ...row,
     free_to_promise_quantity: Math.max(0, row.on_hand_quantity - row.active_reserved_quantity),
     reserved_percent: row.on_hand_quantity > 0
