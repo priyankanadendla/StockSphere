@@ -46,8 +46,7 @@ function getStockHealth(options = {}) {
   const category = String(options.category || '').trim().slice(0, 100);
   const conditions = [];
   const params = {
-    lookback: '-' + lookbackDays + ' days',
-    stale: '-' + staleDays + ' days'
+    lookback: '-' + lookbackDays + ' days'
   };
   if (category) {
     conditions.push('p.category = @category');
