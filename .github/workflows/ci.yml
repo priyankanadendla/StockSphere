@@ -4,7 +4,7 @@ on:
   pull_request:
     branches: [develop, main, 'quality/**']
   push:
-    branches: [develop, main]
+    branches: [develop, main, 'quality/**']
 
 permissions:
   contents: read
@@ -19,7 +19,8 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - run: npm test --workspace backend\n      - run: npm run quality
+      - run: npm test --workspace backend
+      - run: npm run quality
 
   frontend-build:
     runs-on: ubuntu-latest
