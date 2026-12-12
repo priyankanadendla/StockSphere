@@ -1,0 +1,4 @@
+const os=require('node:os'),path=require('node:path');process.env.DB_PATH=path.join(os.tmpdir(),`ss-movement-filters-${process.pid}-${Date.now()}.db`);
+const {test}=require('node:test');const assert=require('node:assert/strict');const movements=require('../src/services/movementService');
+test('movement filters reject unsupported types and malformed date bounds',()=>{assert.throws(()=>movements.listMovements({type:'TRANSFER'}),/type must be IN, OUT, or ADJUSTMENT/);assert.throws(()=>movements.listMovements({from:'not-a-date'}),/Invalid from date/);assert.throws(()=>movements.listMovements({to:'not-a-date'}),/Invalid to date/);});
+test('movement product filter rejects non-positive identifiers',()=>{assert.throws(()=>movements.listMovements({product_id:'-2'}),/Invalid product_id/);});

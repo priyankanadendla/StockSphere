@@ -1,0 +1,10 @@
+const express=require('express');
+const asyncHandler=require('../utils/asyncHandler');
+const controller=require('../controllers/barcodeController');
+const router=express.Router();
+router.get('/',asyncHandler(controller.list));
+router.get('/lookup/:code',asyncHandler(controller.lookup));
+router.post('/',asyncHandler(controller.create));
+router.put('/:id',asyncHandler(controller.update));
+router.delete('/:id',asyncHandler(controller.remove));
+module.exports=router;

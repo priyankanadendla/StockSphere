@@ -1,0 +1,1 @@
+const express=require('express');const asyncHandler=require('../utils/asyncHandler');const s=require('../services/supplierInteractionsService');const r=express.Router();r.get('/',asyncHandler((q,p)=>p.json(s.list(q.query.supplier_id))));r.post('/',asyncHandler((q,p)=>p.status(201).json({interaction:s.create(q.body||{},q.user?.id||null)})));module.exports=r;

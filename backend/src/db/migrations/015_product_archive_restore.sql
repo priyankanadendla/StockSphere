@@ -1,0 +1,2 @@
+CREATE TABLE IF NOT EXISTS product_lifecycle (id INTEGER PRIMARY KEY AUTOINCREMENT,product_id INTEGER NOT NULL UNIQUE REFERENCES products(id) ON DELETE CASCADE,archived INTEGER NOT NULL DEFAULT 0 CHECK(archived IN (0,1)),archived_reason TEXT NOT NULL DEFAULT '',archived_at TEXT,updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP);
+CREATE INDEX IF NOT EXISTS idx_product_lifecycle_parent ON product_lifecycle(product_id);

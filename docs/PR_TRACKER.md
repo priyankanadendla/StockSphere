@@ -116,3 +116,12 @@ Existing merged PR: **PR #1** (`feature/owner-auth-security`) — Authentication
 | #99 | 20. Testing & Release | Performance Profiling, DB Indexing & Frontend Bundle Optimization | — | Planned |
 | #100 | 20. Testing & Release | OpenAPI 3.1 Documentation & Architecture Runbooks | — | Planned |
 | #101 | 20. Testing & Release | Dockerization, GitHub Actions CI/CD & Production Hardening | — | Planned |
+
+
+## Batch 1 implementation status
+
+- [x] Product Categories Management — branch `feature/product-category-management`; normalized categories table, legacy category backfill, protected CRUD API, product category selector, management screen, and service tests.
+- [x] Server-side Product Pagination — branch `feature/server-side-product-pagination`; database-backed search pagination, total counts, low-stock filtering, responsive page controls, and service regression tests.
+- [x] Bulk Product CSV Import — branch `feature/bulk-product-csv-import`; authenticated CSV endpoint, quoted-field parsing, row validation and duplicate reporting, transactional product/stock-ledger inserts, upload UI, and regression tests.
+- [ ] Cycle Counting & Stock Reconciliation — branch `feature/cycle-count-stock-reconciliation`; immutable snapshot quantities, physical count entry, variance review, guarded reconciliation, stock ledger adjustments, and regression tests (PR in progress).
+- [x] Batch and Expiry Management — PR #13; branch `feature/batch-expiry-management`; legacy-stock backfill, batch receipts/issues/disposals, expiry filters, product/batch quantity consistency, frontend register, and regression tests.

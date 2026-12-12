@@ -17,9 +17,9 @@ function listMovements(options = {}) {
 
   if (options.type && ['IN', 'OUT', 'ADJUSTMENT'].includes(options.type.toUpperCase())) {
     const type = options.type.toUpperCase();
-    if (type === 'IN') conditions.push('sm.change_amount > 0 AND LOWER(sm.reason) NOT LIKE "%adjust%"');
-    if (type === 'OUT') conditions.push('sm.change_amount < 0 AND LOWER(sm.reason) NOT LIKE "%adjust%"');
-    if (type === 'ADJUSTMENT') conditions.push('LOWER(sm.reason) LIKE "%adjust%"');
+    if (type === 'IN') conditions.push("sm.change_amount > 0 AND LOWER(sm.reason) NOT LIKE '%adjust%'");
+    if (type === 'OUT') conditions.push("sm.change_amount < 0 AND LOWER(sm.reason) NOT LIKE '%adjust%'");
+    if (type === 'ADJUSTMENT') conditions.push("LOWER(sm.reason) LIKE '%adjust%'");
   } else if (options.type) {
     throw new Error('type must be IN, OUT, or ADJUSTMENT');
   }

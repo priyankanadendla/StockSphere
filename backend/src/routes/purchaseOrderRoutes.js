@@ -1,0 +1,11 @@
+const express = require('express');
+const asyncHandler = require('../utils/asyncHandler');
+const controller = require('../controllers/purchaseOrderController');
+const router = express.Router();
+router.get('/', asyncHandler(controller.list));
+router.post('/', asyncHandler(controller.create));
+router.get('/:id', asyncHandler(controller.get));
+router.put('/:id', asyncHandler(controller.update));
+router.post('/:id/submit', asyncHandler(controller.submit));
+router.post('/:id/cancel', asyncHandler(controller.cancel));
+module.exports = router;

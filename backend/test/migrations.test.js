@@ -185,7 +185,22 @@ test('initial baseline migration preserves existing database records without ove
     );
 
     const result = runMigrations(db);
-    assert.deepEqual(result.applied, ['001_initial_schema.sql']);
+    const expectedBaseline = [
+      '001_initial_schema.sql',
+      '002_product_categories.sql',
+      '003_cycle_counts.sql',
+      '004_product_batches.sql',
+      '005_purchase_orders.sql',
+      '006_goods_receipts.sql',
+      '007_low_stock_alerts.sql',
+      '008_product_barcodes.sql',
+      '009_audit_logs.sql'
+    ];
+    for (const migration of expectedBaseline) {
+      assert.ok(result.applied.includes(migration), `Missing migration: ${migration}`);
+    }
+    assert.ok(result.applied.includes('011_inter_warehouse_transfers.sql'));
+    assert.equal(db.prepare('SELECT COUNT(*) AS n FROM categories WHERE name = ?').get('General').n, 1);
 
     assert.equal(db.prepare('SELECT COUNT(*) AS n FROM users').get().n, 1);
     assert.equal(
@@ -193,6 +208,7 @@ test('initial baseline migration preserves existing database records without ove
       'owner@existing.local'
     );
     assert.equal(db.prepare('SELECT quantity FROM products WHERE sku=?').get('EXIST-1').quantity, 25);
+    assert.equal(db.prepare('SELECT quantity_available FROM product_batches WHERE product_id=(SELECT id FROM products WHERE sku=?)').get('EXIST-1').quantity_available, 25);
   } finally {
     db.close();
   }
@@ -209,6 +225,7 @@ test('seedDatabase is idempotent and preserves existing custom records', () => {
     assert.equal(db.prepare('SELECT COUNT(*) AS n FROM users').get().n, 1);
     assert.equal(db.prepare('SELECT COUNT(*) AS n FROM suppliers').get().n, 2);
     assert.equal(db.prepare('SELECT COUNT(*) AS n FROM products').get().n, 3);
+    assert.equal(db.prepare('SELECT COUNT(*) AS n FROM categories').get().n, 3);
 
     const second = seedDatabase(db);
     assert.deepEqual(second, { seededAdmin: false, seededCatalog: false });
@@ -231,15 +248,26 @@ test('migrate and seed CLI scripts run cleanly against isolated DB_PATH', () => 
       env: { ...process.env, DB_PATH: dbFile },
       encoding: 'utf8'
     });
-    assert.match(migrateOut, /Applied: 1/);
+    const migrationCount = fs
+      .readdirSync(path.join(backendDir, 'src/db/migrations'))
+      .filter((name) => /^\d+_.*\.sql$/.test(name)).length;
+    assert.match(migrateOut, new RegExp(`Applied: ${migrationCount}\\b`));
 
     const statusOut = execFileSync(process.execPath, ['src/db/migrate.js', '--status'], {
       cwd: backendDir,
       env: { ...process.env, DB_PATH: dbFile },
       encoding: 'utf8'
     });
-    assert.match(statusOut, /Applied migrations \(1\)/);
+    assert.match(statusOut, new RegExp('Applied migrations \\(' + migrationCount + '\\)'));
     assert.match(statusOut, /001_initial_schema\.sql/);
+    assert.match(statusOut, /002_product_categories\.sql/);
+    assert.match(statusOut, /003_cycle_counts\.sql/);
+    assert.match(statusOut, /004_product_batches\.sql/);
+    assert.match(statusOut, /005_purchase_orders\.sql/);
+    assert.match(statusOut, /006_goods_receipts\.sql/);
+    assert.match(statusOut, /007_low_stock_alerts\.sql/);
+    assert.match(statusOut, /008_product_barcodes\.sql/);
+    assert.match(statusOut, /009_audit_logs\.sql/);
     assert.match(statusOut, /Pending migrations \(0\)/);
 
     const seedOut1 = execFileSync(process.execPath, ['src/db/seed.js'], {

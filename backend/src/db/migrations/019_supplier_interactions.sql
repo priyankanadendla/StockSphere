@@ -1,0 +1,2 @@
+CREATE TABLE IF NOT EXISTS supplier_interactions (id INTEGER PRIMARY KEY AUTOINCREMENT, supplier_id INTEGER NOT NULL REFERENCES suppliers(id), interaction_type TEXT NOT NULL CHECK(interaction_type IN ('CALL','EMAIL','MEETING','ISSUE','FOLLOW_UP')), subject TEXT NOT NULL, notes TEXT NOT NULL DEFAULT '', follow_up_at TEXT, created_by INTEGER REFERENCES users(id), created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP);
+CREATE INDEX IF NOT EXISTS idx_supplier_interactions_supplier ON supplier_interactions(supplier_id,created_at);

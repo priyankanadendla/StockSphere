@@ -1,0 +1,1 @@
+const express=require('express');const asyncHandler=require('../utils/asyncHandler');const s=require('../services/purchase-approvalsService');const r=express.Router();r.get('/',asyncHandler((q,p)=>p.json(s.list(q.query.purchase_order_id))));r.post('/',asyncHandler((q,p)=>p.status(201).json({approval:s.decide(q.body||{},q.user?.id||null)})));module.exports=r;

@@ -1,20 +1,63 @@
 const db = require('../db');
+const batchStockLedger = require('./batchStockLedger');
 const {
   ValidationError,
   NotFoundError,
+  ConflictError,
   mapDatabaseError
 } = require('../utils/errors');
 
-function listProducts(query = '') {
-  const q = String(query || '').trim();
+function listProducts(options = {}) {
+  const normalized = typeof options === 'string' ? { q: options } : (options || {});
+  const q = String(normalized.q || '').trim();
+  const page = Number(normalized.page ?? 1);
+  const pageSize = Number(normalized.pageSize ?? 10);
+  const lowStockOnly = normalized.lowStockOnly === true;
 
-  return db.prepare(`
+  if (!Number.isInteger(page) || page < 1) {
+    throw new ValidationError('Page must be a positive integer');
+  }
+  if (!Number.isInteger(pageSize) || pageSize < 1 || pageSize > 100) {
+    throw new ValidationError('Page size must be an integer between 1 and 100');
+  }
+
+  const conditions = [];
+  const parameters = [];
+  if (q) {
+    conditions.push('(p.name LIKE ? OR p.sku LIKE ? OR p.category LIKE ?)');
+    parameters.push(`%${q}%`, `%${q}%`, `%${q}%`);
+  }
+  if (lowStockOnly) {
+    conditions.push('p.quantity <= p.reorder_level');
+  }
+  const where = conditions.length ? `WHERE ${conditions.join(' AND ')}` : '';
+  const totalItems = db.prepare(`
+    SELECT COUNT(*) AS total
+    FROM products p
+    ${where}
+  `).get(...parameters).total;
+  const totalPages = Math.ceil(totalItems / pageSize);
+  const offset = (page - 1) * pageSize;
+  const products = db.prepare(`
     SELECT p.*,s.name supplier_name
     FROM products p
     LEFT JOIN suppliers s ON s.id=p.supplier_id
-    WHERE p.name LIKE ? OR p.sku LIKE ? OR p.category LIKE ?
+    ${where}
     ORDER BY p.id DESC
-  `).all(`%${q}%`, `%${q}%`, `%${q}%`);
+    LIMIT ? OFFSET ?
+  `).all(...parameters, pageSize, offset);
+
+  return {
+    products,
+    pagination: {
+      page,
+      pageSize,
+      totalItems,
+      totalPages,
+      hasNextPage: page < totalPages,
+      hasPreviousPage: page > 1 && totalPages > 0
+    }
+  };
 }
 
 function createProduct(payload = {}) {
@@ -33,7 +76,7 @@ function createProduct(payload = {}) {
     throw new ValidationError('SKU and product name are required');
   }
 
-  if (![quantity, reorder_level, unit_price].every(
+  if (!Number.isSafeInteger(Number(quantity)) || ![quantity, reorder_level, unit_price].every(
     (v) => Number.isFinite(Number(v)) && Number(v) >= 0
   )) {
     throw new ValidationError(
@@ -60,6 +103,7 @@ function createProduct(payload = {}) {
     );
 
     if (Number(quantity) > 0) {
+      batchStockLedger.recordStockIncrease(Number(result.lastInsertRowid), Number(quantity), 'LEGACY-INITIAL');
       db.prepare(`
         INSERT INTO stock_movements(
           product_id,change_amount,reason,note
@@ -109,12 +153,16 @@ function updateProduct(rawId, payload = {}) {
   if (
     !sku ||
     !name ||
+    !Number.isSafeInteger(quantity) ||
     ![quantity, reorder, price].every((v) => Number.isFinite(v) && v >= 0)
   ) {
     throw new ValidationError('Invalid product fields');
   }
 
   const runUpdate = db.transaction(() => {
+    const delta = quantity - old.quantity;
+    if (delta) batchStockLedger.applyStockDelta(id, delta);
+
     db.prepare(`
       UPDATE products
       SET sku=?,name=?,category=?,description=?,quantity=?,
@@ -132,8 +180,6 @@ function updateProduct(rawId, payload = {}) {
       supplier || null,
       id
     );
-
-    const delta = quantity - old.quantity;
 
     if (delta) {
       db.prepare(`
@@ -166,7 +212,10 @@ function updateProduct(rawId, payload = {}) {
 }
 
 function deleteProduct(rawId) {
-  const result = db.prepare('DELETE FROM products WHERE id=?').run(Number(rawId));
+  const id = Number(rawId);
+  const hasBatches = db.prepare('SELECT 1 FROM product_batches WHERE product_id=? LIMIT 1').get(id);
+  if (hasBatches) throw new ConflictError('Products with batch history cannot be deleted; deplete or archive the product instead');
+  const result = db.prepare('DELETE FROM products WHERE id=?').run(id);
 
   if (!result.changes) {
     throw new NotFoundError('Product not found');
@@ -195,6 +244,7 @@ function adjustStock(rawId, payload = {}) {
   }
 
   const runAdjust = db.transaction(() => {
+    batchStockLedger.applyStockDelta(id, amount);
     db.prepare(`
       UPDATE products
       SET quantity=quantity+?,updated_at=CURRENT_TIMESTAMP
