@@ -20,7 +20,8 @@ function calculateDemandMetrics(dailyOutflow, historyDays) {
   const days = Math.max(1, Number(historyDays) || values.length || 1);
   const totalDemand = values.reduce((sum, value) => sum + Math.max(0, Number(value) || 0), 0);
   const averageDailyDemand = totalDemand / days;
-  const variance = values.length > 1 ? values.reduce((sum, value) => sum + (Math.max(0, Number(value) || 0) - averageDailyDemand) ** 2, 0) / values.length : 0;
+  const sumOfSquares = values.reduce((sum, value) => sum + Math.max(0, Number(value) || 0) ** 2, 0);
+  const variance = Math.max(0, sumOfSquares / days - averageDailyDemand ** 2);
   return { totalDemand, averageDailyDemand, dailyStandardDeviation: Math.sqrt(variance), observedDays: days };
 }
 function calculateReorderPlan(input = {}) {
@@ -41,7 +42,7 @@ function calculateReorderPlan(input = {}) {
   return { status, quantity, configuredReorderLevel: reorderLevel, averageDailyDemand: round(averageDailyDemand, 3), leadTimeDays, leadTimeDemand: round(leadTimeDemand), safetyStock, reorderPoint, targetStock, suggestedOrderQuantity, daysOfCover: daysOfCover === null ? null : round(daysOfCover, 1) };
 }
 function getDemandByProduct(historyDays) {
-  return db.prepare(`SELECT p.id AS product_id, COALESCE(SUM(CASE WHEN sm.change_amount < 0 THEN ABS(sm.change_amount) ELSE 0 END), 0) AS units_out, COUNT(sm.id) AS movement_count FROM products p LEFT JOIN stock_movements sm ON sm.product_id = p.id AND sm.created_at >= datetime('now', @lookback) GROUP BY p.id`).all({ lookback: `-${historyDays} days` });
+  return db.prepare(`SELECT p.id AS product_id, date(sm.created_at) AS movement_date, COALESCE(SUM(CASE WHEN sm.change_amount < 0 THEN ABS(sm.change_amount) ELSE 0 END), 0) AS daily_units_out, COUNT(sm.id) AS movement_count FROM products p LEFT JOIN stock_movements sm ON sm.product_id = p.id AND sm.created_at >= datetime('now', @lookback) GROUP BY p.id, date(sm.created_at)`).all({ lookback: `-${historyDays} days` });
 }
 function listReorderRecommendations(options = {}) {
   const historyDays = boundedInteger(options.historyDays, DEFAULTS.historyDays, 7, 730, 'historyDays');
@@ -49,13 +50,20 @@ function listReorderRecommendations(options = {}) {
   const reviewPeriodDays = boundedInteger(options.reviewPeriodDays, DEFAULTS.reviewPeriodDays, 1, 365, 'reviewPeriodDays');
   const serviceLevel = finiteNumber(options.serviceLevel, DEFAULTS.serviceLevel, 0, 4, 'serviceLevel');
   const search = String(options.search || '').trim().slice(0, 100);
-  const demands = new Map(getDemandByProduct(historyDays).map(row => [row.product_id, row]));
+  const demandRows = getDemandByProduct(historyDays);
+  const demands = new Map();
+  for (const row of demandRows) {
+    if (!demands.has(row.product_id)) demands.set(row.product_id, { dailyOutflow: [], movementCount: 0 });
+    const demand = demands.get(row.product_id);
+    if (row.movement_date) demand.dailyOutflow.push(Number(row.daily_units_out) || 0);
+    demand.movementCount += Number(row.movement_count) || 0;
+  }
   const products = db.prepare(`SELECT p.id, p.sku, p.name, p.category, p.quantity, p.reorder_level, p.unit_price, p.supplier_id, s.name AS supplier_name FROM products p LEFT JOIN suppliers s ON s.id = p.supplier_id WHERE (@search = '' OR p.name LIKE @pattern OR p.sku LIKE @pattern OR p.category LIKE @pattern) ORDER BY p.name COLLATE NOCASE ASC, p.id ASC`).all({ search, pattern: `%${search}%` });
   const recommendations = products.map(product => {
-    const demand = demands.get(product.id) || { units_out: 0, movement_count: 0 };
-    const metrics = calculateDemandMetrics([Number(demand.units_out)], historyDays);
-    const plan = calculateReorderPlan({ quantity: product.quantity, reorderLevel: product.reorder_level, averageDailyDemand: metrics.averageDailyDemand, dailyStandardDeviation: 0, leadTimeDays, reviewPeriodDays, serviceLevel });
-    return { ...product, ...plan, estimatedOrderCost: round(plan.suggestedOrderQuantity * product.unit_price), movementCount: Number(demand.movement_count) || 0 };
+    const demand = demands.get(product.id) || { dailyOutflow: [], movementCount: 0 };
+    const metrics = calculateDemandMetrics(demand.dailyOutflow, historyDays);
+    const plan = calculateReorderPlan({ quantity: product.quantity, reorderLevel: product.reorder_level, averageDailyDemand: metrics.averageDailyDemand, dailyStandardDeviation: metrics.dailyStandardDeviation, leadTimeDays, reviewPeriodDays, serviceLevel });
+    return { ...product, ...plan, estimatedOrderCost: round(plan.suggestedOrderQuantity * product.unit_price), movementCount: demand.movementCount, demandObservedDays: demand.dailyOutflow.length };
   });
   const summary = recommendations.reduce((result, item) => {
     result.totalProducts += 1; result.inventoryValue += item.quantity * item.unit_price;
