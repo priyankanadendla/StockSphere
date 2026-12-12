@@ -90,6 +90,36 @@ test('movement trend returns bounded windows and reconciled movement totals', ()
   assert.equal(fallback.days, 30);
 });
 
+
+test('stock forecast estimates daily usage and classifies inventory risk', () => {
+  const forecast = reports.getStockForecast({ days: '30', page: 1, limit: 10 });
+  assert.equal(forecast.days, 30);
+  assert.equal(forecast.pagination.total, 3);
+  assert.equal(forecast.summary.out_of_stock, 1);
+  assert.equal(forecast.summary.reorder, 1);
+  assert.equal(forecast.summary.healthy, 1);
+
+  const keyboard = forecast.products.find((item) => item.sku === 'REP-001');
+  const hub = forecast.products.find((item) => item.sku === 'REP-002');
+  const chair = forecast.products.find((item) => item.sku === 'REP-003');
+
+  assert.equal(keyboard.average_daily_usage, 0);
+  assert.equal(keyboard.days_until_stockout, null);
+  assert.equal(keyboard.status, 'HEALTHY');
+  assert.equal(hub.average_daily_usage, 0.1);
+  assert.equal(hub.days_until_stockout, 20);
+  assert.equal(hub.status, 'REORDER');
+  assert.equal(chair.status, 'OUT_OF_STOCK');
+  assert.equal(chair.recommended_order_quantity, 3);
+});
+
+test('stock forecast clamps the history window and paginates results', () => {
+  const forecast = reports.getStockForecast({ days: '5000', page: 2, limit: 1 });
+  assert.equal(forecast.days, 365);
+  assert.equal(forecast.pagination.page, 2);
+  assert.equal(forecast.products.length, 1);
+});
+
 test('empty inventory produces zero-valued summaries instead of nulls', () => {
   db.prepare('DELETE FROM stock_movements').run();
   db.prepare('DELETE FROM products').run();
