@@ -13,7 +13,10 @@ function addProduct(suffix, quantity) {
 }
 function addDemand(productId, days = 30) {
   const insert = db.prepare("INSERT INTO stock_movements(product_id,change_amount,reason,created_at) VALUES(?,?,?,datetime('now',?))");
-  for (let day = 1; day <= days; day += 1) insert.run(productId, -2, 'Sale', '-' + day + ' days');
+  for (let day = 1; day <= days; day += 1) {
+    const quantity = day % 2 === 0 ? -3 : -1;
+    insert.run(productId, quantity, 'Sale', '-' + day + ' days');
+  }
 }
 function addCompletedPurchase(productId, suffix, orderDate, receiptDate) {
   const supplier = db.prepare('INSERT INTO suppliers(name,company) VALUES(?,?)').run('Plan supplier ' + suffix, 'Plan Co');
