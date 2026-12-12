@@ -7,13 +7,17 @@ function getInventoryReport(req, res) {
 
 function getInventoryCsv(req, res) {
   const report = reportService.getInventoryReport();
-  const csv = toCsv(report.topValueProducts, [
+  const csv = toCsv(reportService.getInventoryExportRows(), [
     { key: 'sku', label: 'SKU' },
     { key: 'name', label: 'Product' },
     { key: 'category', label: 'Category' },
     { key: 'quantity', label: 'Quantity' },
     { key: 'unit_price', label: 'Unit Price' },
-    { key: 'stock_value', label: 'Stock Value' }
+    { key: 'stock_value', label: 'Stock Value' },
+    { key: 'reorder_level', label: 'Reorder Level' },
+    { key: 'supplier_name', label: 'Supplier' },
+    { key: 'created_at', label: 'Created At' },
+    { key: 'updated_at', label: 'Updated At' }
   ]);
 
   res.setHeader('Content-Type', 'text/csv; charset=utf-8');
