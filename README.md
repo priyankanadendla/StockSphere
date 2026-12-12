@@ -66,3 +66,7 @@ The SQLite database is stored at `backend/data/stocksphere.db` (override via `DB
 
 ## Notes
 This is a development/demo baseline. Change the JWT secret and demo password before deployment. Use HTTPS, rate limiting, backups and a production database configuration before public deployment.
+
+## Inventory reports and procurement planning
+
+StockSphere includes protected APIs for inventory valuation, ABC analysis, stock health, demand-based replenishment, supplier purchase planning, and CSV exports. See [Inventory Reports](docs/INVENTORY_REPORTS.md) for endpoint details, query parameters, and forecast assumptions.
