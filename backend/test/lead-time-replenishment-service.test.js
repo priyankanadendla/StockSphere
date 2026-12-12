@@ -12,7 +12,7 @@ function addProduct(suffix, quantity) {
     .run('PLAN-' + suffix + '-' + Date.now(), 'Plan product ' + suffix, quantity, 4).lastInsertRowid);
 }
 function addDemand(productId, days = 30) {
-  const insert = db.prepare('INSERT INTO stock_movements(product_id,change_amount,reason,created_at) VALUES(?,?,?,datetime("now",?))');
+  const insert = db.prepare("INSERT INTO stock_movements(product_id,change_amount,reason,created_at) VALUES(?,?,?,datetime('now',?))");
   for (let day = 1; day <= days; day += 1) insert.run(productId, -2, 'Sale', '-' + day + ' days');
 }
 function addCompletedPurchase(productId, suffix, orderDate, receiptDate) {
