@@ -4,11 +4,11 @@ function escapeCsvCell(value) {
 
   // Spreadsheet applications may interpret cells beginning with these
   // characters as formulas. Prefix an apostrophe before quoting the value.
-  if (/^[\\s]*[=+\\-@]/.test(text)) {
-    text = `'${text}`;
+  if (/^[\s]*[=+\-@]/.test(text)) {
+    text = \`'\${text}\`;
   }
 
-  return `"${text.replace(/"/g, '""')}"`;
+  return \`"\${text.replace(/"/g, '""')}"\`;
 }
 
 function toCsv(rows, columns) {
@@ -24,7 +24,7 @@ function toCsv(rows, columns) {
     return escapeCsvCell(value);
   }));
 
-  return [header, ...records].map((record) => record.join(',')).join('\\r\\n');
+  return [header, ...records].map((record) => record.join(',')).join('\r\n');
 }
 
 module.exports = { escapeCsvCell, toCsv };
