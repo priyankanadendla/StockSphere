@@ -31,6 +31,14 @@ function getPurchasePlan(req, res) {
   res.json(purchasePlanService.getSupplierPurchasePlan(req.query));
 }
 
+function exportPurchasePlan(req, res) {
+  const plan = purchasePlanService.getSupplierPurchasePlan(req.query);
+  const today = new Date().toISOString().slice(0, 10);
+  res.setHeader('Content-Type', 'text/csv; charset=utf-8');
+  res.setHeader('Content-Disposition', 'attachment; filename=\"stocksphere-purchase-plan-' + today + '.csv\"');
+  res.send('\\uFEFF' + purchasePlanService.purchasePlanToCsv(plan));
+}
+
 function getStockHealth(req, res) {
   res.json(stockHealthService.getStockHealth(req.query));
 }
@@ -66,5 +74,6 @@ module.exports = {
   getDemandForecast,
   getInventoryExceptions,
   getStockHealth,
-  getPurchasePlan
+  getPurchasePlan,
+  exportPurchasePlan
 };
