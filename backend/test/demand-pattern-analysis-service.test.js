@@ -12,7 +12,7 @@ function addProduct(suffix) {
     .run('DP-' + suffix + '-' + Date.now(), 'Demand product ' + suffix, (suffix === 'NONE' ? 'No History' : 'Demand Test'), 20, 3).lastInsertRowid);
 }
 function addOutbound(productId, units, daysAgo) {
-  db.prepare('INSERT INTO stock_movements(product_id,change_amount,reason,created_at) VALUES(?,?,?,datetime("now",?))')
+  db.prepare("INSERT INTO stock_movements(product_id,change_amount,reason,created_at) VALUES(?,?,?,datetime('now',?))")
     .run(productId, -units, 'Sale', '-' + daysAgo + ' days');
 }
 
