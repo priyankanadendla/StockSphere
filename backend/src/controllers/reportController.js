@@ -1,0 +1,42 @@
+const reportService = require('../services/reportService');
+
+function getInventorySummary(req, res) {
+  res.json({
+    summary: reportService.inventorySummary(),
+    categories: reportService.categoryBreakdown(),
+    suppliers: reportService.supplierBreakdown()
+  });
+}
+
+function getReorderReport(req, res) {
+  res.json({ items: reportService.listReorderCandidates(req.query) });
+}
+
+function getMovementTrend(req, res) {
+  res.json(reportService.movementTrend(req.query));
+}
+
+function getTopMovingProducts(req, res) {
+  res.json(reportService.topMovingProducts(req.query));
+}
+
+function getInventory(req, res) {
+  res.json(reportService.listInventory(req.query));
+}
+
+function exportInventory(req, res) {
+  const csv = reportService.toCsv(reportService.inventoryCsvRows(req.query));
+  const today = new Date().toISOString().slice(0, 10);
+  res.setHeader('Content-Type', 'text/csv; charset=utf-8');
+  res.setHeader('Content-Disposition', 'attachment; filename="stocksphere-inventory-' + today + '.csv"');
+  res.send('\uFEFF' + csv);
+}
+
+module.exports = {
+  getInventorySummary,
+  getReorderReport,
+  getMovementTrend,
+  getTopMovingProducts,
+  getInventory,
+  exportInventory
+};
