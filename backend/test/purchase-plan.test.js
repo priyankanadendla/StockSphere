@@ -4,7 +4,8 @@ const assert = require('node:assert/strict');
 const {
   parseBudget,
   priorityScore,
-  buildSupplierPurchasePlan
+  buildSupplierPurchasePlan,
+  purchasePlanToCsv
 } = require('../src/services/purchasePlanService');
 
 test('parseBudget returns null when no spending limit is supplied', () => {
@@ -97,6 +98,51 @@ test('purchase plan supports zero-cost inventory items without division errors',
   assert.equal(result.planned_line_count, 1);
   assert.equal(result.items[0].approved_quantity, 3);
   assert.equal(result.planned_cost, 0);
+});
+
+
+test('purchase plan CSV includes procurement columns and approved quantities', () => {
+  const csv = purchasePlanToCsv({
+    items: [{
+      supplier_name: 'Supplier A',
+      sku: 'SKU-1',
+      product_name: 'Widget',
+      days_of_cover: 3,
+      requested_quantity: 10,
+      approved_quantity: 5,
+      unit_price: 12,
+      line_total: 60,
+      partially_funded: true
+    }]
+  });
+  assert.ok(csv.startsWith('"Supplier","SKU","Product"'));
+  assert.ok(csv.includes('"Supplier A","SKU-1","Widget"'));
+  assert.ok(csv.includes('"10","5","12","60","true"'));
+});
+
+test('purchase plan CSV protects spreadsheet formulas', () => {
+  const csv = purchasePlanToCsv({
+    items: [{
+      supplier_name: '=1+1',
+      sku: '+SUM(1,1)',
+      product_name: '@unsafe',
+      days_of_cover: null,
+      requested_quantity: 1,
+      approved_quantity: 1,
+      unit_price: 1,
+      line_total: 1,
+      partially_funded: false
+    }]
+  });
+  assert.ok(csv.includes("'=1+1"));
+  assert.ok(csv.includes("'+SUM"));
+  assert.ok(csv.includes("'@unsafe"));
+});
+
+test('purchase plan CSV handles an empty plan', () => {
+  const csv = purchasePlanToCsv({ items: [] });
+  assert.equal(csv.split('\\r\\n').length, 1);
+  assert.ok(csv.includes('"Supplier"'));
 });
 
 test('purchase plan reports partial funding and supplier totals consistently', () => {
