@@ -1,8 +1,12 @@
 const productService = require('../services/productService');
 
 function listProducts(req, res) {
-  const products = productService.listProducts(req.query.q);
-  res.json({ products });
+  const result = productService.listProducts({
+    q: req.query.q,
+    page: req.query.page,
+    limit: req.query.limit
+  });
+  res.json(result);
 }
 
 function createProduct(req, res) {
