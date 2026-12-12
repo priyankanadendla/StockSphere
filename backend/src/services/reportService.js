@@ -71,6 +71,19 @@ function getInventoryReport() {
   };
 }
 
+function getInventoryExportRows() {
+  return db.prepare(`
+    SELECT p.id, p.sku, p.name, p.category, p.description,
+      p.quantity, p.reorder_level, p.unit_price,
+      ROUND(p.quantity * p.unit_price, 2) AS stock_value,
+      s.name AS supplier_name,
+      p.created_at, p.updated_at
+    FROM products p
+    LEFT JOIN suppliers s ON s.id = p.supplier_id
+    ORDER BY p.name COLLATE NOCASE ASC, p.id ASC
+  `).all();
+}
+
 function getReorderReport(options = {}) {
   const page = Math.max(1, Number.parseInt(options.page, 10) || 1);
   const limit = Math.min(100, Math.max(1, Number.parseInt(options.limit, 10) || 25));
@@ -144,4 +157,4 @@ function getMovementTrend(options = {}) {
   return { days, totals, trend };
 }
 
-module.exports = { getInventoryReport, getReorderReport, getMovementTrend };
+module.exports = { getInventoryReport, getInventoryExportRows, getReorderReport, getMovementTrend };
