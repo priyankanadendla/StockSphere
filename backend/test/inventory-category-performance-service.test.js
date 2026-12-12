@@ -15,9 +15,9 @@ function addProduct(suffix, category, quantity, price, reorder) {
 test('aggregates inventory value, demand, low stock and expiry by category', () => {
   const product = addProduct('A', 'Category A', 5, 10, 5);
   addProduct('B', 'Category A', 0, 20, 3);
-  db.prepare('INSERT INTO stock_movements(product_id,change_amount,reason,created_at) VALUES(?,?,?,datetime("now","-2 days"))')
+  db.prepare("INSERT INTO stock_movements(product_id,change_amount,reason,created_at) VALUES(?,?,?,datetime('now','-2 days'))")
     .run(product, -4, 'Sale');
-  db.prepare('INSERT INTO stock_movements(product_id,change_amount,reason,created_at) VALUES(?,?,?,datetime("now","-1 days"))')
+  db.prepare("INSERT INTO stock_movements(product_id,change_amount,reason,created_at) VALUES(?,?,?,datetime('now','-1 days'))")
     .run(product, 3, 'Receipt');
   const expiredProduct = addProduct('EXP', 'Category A', 2, 4, 1);
   db.prepare('INSERT INTO product_batches(product_id,batch_number,quantity_received,quantity_available,expiry_date,unit_cost) VALUES(?,?,?,?,?,?)')
