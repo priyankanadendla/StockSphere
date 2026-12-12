@@ -16,14 +16,16 @@ function evaluateStockHealth(product, options = {}) {
   const dailyDemand = Math.max(0, Number(product.units_out) || 0) /
     Math.max(1, Number(options.lookback_days) || 30);
   const daysOfCover = dailyDemand > 0 ? quantity / dailyDemand : null;
-  const staleDays = Number(product.days_since_movement);
+  const staleDays = product.days_since_movement === null || product.days_since_movement === undefined
+    ? Number.NaN
+    : Number(product.days_since_movement);
   const staleThreshold = Number(options.stale_days) || 60;
   let status = 'HEALTHY';
 
   if (quantity === 0) status = 'OUT_OF_STOCK';
   else if (quantity <= reorderLevel || (daysOfCover !== null && daysOfCover <= 7)) {
     status = 'LOW_COVER';
-  } else if (dailyDemand === 0 && Number.isFinite(staleDays) && staleDays >= staleThreshold) {
+  } else if (dailyDemand === 0 && (!Number.isFinite(staleDays) || staleDays >= staleThreshold)) {
     status = 'NO_RECENT_MOVEMENT';
   } else if (daysOfCover !== null && daysOfCover >= 180) {
     status = 'SLOW_MOVING';
@@ -56,10 +58,12 @@ function getStockHealth(options = {}) {
     SELECT p.id, p.sku, p.name, p.category, p.quantity, p.reorder_level,
       p.unit_price, s.name AS supplier_name,
       COALESCE(SUM(CASE WHEN sm.change_amount < 0 THEN ABS(sm.change_amount) ELSE 0 END), 0) AS units_out,
-      CAST(julianday('now') - julianday(MAX(sm.created_at)) AS INTEGER) AS days_since_movement
+      (SELECT CAST(julianday('now') - julianday(MAX(sm2.created_at)) AS INTEGER)
+       FROM stock_movements sm2 WHERE sm2.product_id = p.id) AS days_since_movement
     FROM products p
     LEFT JOIN suppliers s ON s.id = p.supplier_id
     LEFT JOIN stock_movements sm ON sm.product_id = p.id
+      AND date(sm.created_at) >= date('now', @lookback)
     ${where}
     GROUP BY p.id, p.sku, p.name, p.category, p.quantity,
       p.reorder_level, p.unit_price, s.name
