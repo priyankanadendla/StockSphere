@@ -12,7 +12,7 @@ function addProduct(suffix, quantity) {
     .run('HIST-' + suffix + '-' + Date.now(), 'Historical product ' + suffix, 'Stockout Test', quantity, 2, 5).lastInsertRowid);
 }
 function movement(productId, amount, daysAgo) {
-  db.prepare('INSERT INTO stock_movements(product_id,change_amount,reason,created_at) VALUES(?,?,?,datetime("now",?))')
+  db.prepare("INSERT INTO stock_movements(product_id,change_amount,reason,created_at) VALUES(?,?,?,datetime('now',?))")
     .run(productId, amount, 'Recorded movement', '-' + daysAgo + ' days');
 }
 
