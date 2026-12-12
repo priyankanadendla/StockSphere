@@ -1,7 +1,24 @@
 const reportService = require('../services/reportService');
+const { toCsv } = require('../utils/csv');
 
 function getInventoryReport(req, res) {
   res.json(reportService.getInventoryReport());
+}
+
+function getInventoryCsv(req, res) {
+  const report = reportService.getInventoryReport();
+  const csv = toCsv(report.topValueProducts, [
+    { key: 'sku', label: 'SKU' },
+    { key: 'name', label: 'Product' },
+    { key: 'category', label: 'Category' },
+    { key: 'quantity', label: 'Quantity' },
+    { key: 'unit_price', label: 'Unit Price' },
+    { key: 'stock_value', label: 'Stock Value' }
+  ]);
+
+  res.setHeader('Content-Type', 'text/csv; charset=utf-8');
+  res.setHeader('Content-Disposition', 'attachment; filename="stocksphere-inventory.csv"');
+  res.send(csv);
 }
 
 function getReorderReport(req, res) {
@@ -12,4 +29,9 @@ function getMovementTrend(req, res) {
   res.json(reportService.getMovementTrend(req.query));
 }
 
-module.exports = { getInventoryReport, getReorderReport, getMovementTrend };
+module.exports = {
+  getInventoryReport,
+  getInventoryCsv,
+  getReorderReport,
+  getMovementTrend
+};
