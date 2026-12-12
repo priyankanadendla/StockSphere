@@ -64,5 +64,11 @@ The SQLite database is stored at `backend/data/stocksphere.db` (override via `DB
 - Input validation and centralized API errors
 - Responsive React interface
 
+## Inventory Planning
+See [Inventory Planning](docs/INVENTORY_PLANNING.md) for reorder calculations, report parameters, limitations and valuation APIs.
+
+- Inventory reorder planning with demand-window, lead-time and review-period inputs
+- Inventory valuation grouped by product category or supplier
+
 ## Notes
 This is a development/demo baseline. Change the JWT secret and demo password before deployment. Use HTTPS, rate limiting, backups and a production database configuration before public deployment.
