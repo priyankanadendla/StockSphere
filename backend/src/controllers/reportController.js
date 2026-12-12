@@ -1,4 +1,5 @@
 const reportService = require('../services/reportService');
+const intelligenceService = require('../services/inventoryIntelligenceService');
 
 function getInventorySummary(req, res) {
   res.json({
@@ -24,6 +25,18 @@ function getInventory(req, res) {
   res.json(reportService.listInventory(req.query));
 }
 
+function getAbcAnalysis(req, res) {
+  res.json(intelligenceService.getAbcAnalysis());
+}
+
+function getDemandForecast(req, res) {
+  res.json(intelligenceService.getDemandForecast(req.query));
+}
+
+function getInventoryExceptions(req, res) {
+  res.json(intelligenceService.getInventoryExceptions());
+}
+
 function exportInventory(req, res) {
   const csv = reportService.toCsv(reportService.inventoryCsvRows(req.query));
   const today = new Date().toISOString().slice(0, 10);
@@ -38,5 +51,8 @@ module.exports = {
   getMovementTrend,
   getTopMovingProducts,
   getInventory,
-  exportInventory
+  exportInventory,
+  getAbcAnalysis,
+  getDemandForecast,
+  getInventoryExceptions
 };
