@@ -1,5 +1,6 @@
 const reportService = require('../services/reportService');
 const intelligenceService = require('../services/inventoryIntelligenceService');
+const stockHealthService = require('../services/stockHealthService');
 
 function getInventorySummary(req, res) {
   res.json({
@@ -23,6 +24,10 @@ function getTopMovingProducts(req, res) {
 
 function getInventory(req, res) {
   res.json(reportService.listInventory(req.query));
+}
+
+function getStockHealth(req, res) {
+  res.json(stockHealthService.getStockHealth(req.query));
 }
 
 function getAbcAnalysis(req, res) {
@@ -54,5 +59,6 @@ module.exports = {
   exportInventory,
   getAbcAnalysis,
   getDemandForecast,
-  getInventoryExceptions
+  getInventoryExceptions,
+  getStockHealth
 };
