@@ -5,6 +5,7 @@ const asyncHandler = require('../utils/asyncHandler');
 const router = express.Router();
 
 router.get('/inventory/summary', asyncHandler(controller.getInventorySummary));
+router.get('/inventory/health', asyncHandler(controller.getStockHealth));
 router.get('/inventory/abc', asyncHandler(controller.getAbcAnalysis));
 router.get('/inventory/forecast', asyncHandler(controller.getDemandForecast));
 router.get('/inventory/exceptions', asyncHandler(controller.getInventoryExceptions));
