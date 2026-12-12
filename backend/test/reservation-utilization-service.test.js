@@ -32,7 +32,7 @@ test('aggregates active reservations and free-to-promise stock', () => {
 
 test('excludes expired active holds and reports lifecycle statuses', () => {
   addReservation('ACTIVE', 'EXPIRED-HOLD', 4, '2020-01-01 00:00:00');
-  const result = service.getReservationUtilization();
+  const result = service.getReservationUtilization({ product_id: productId });
   assert.equal(result.summary.active_reserved_units, 0);
   assert.equal(result.summary.expiring_within_24_hours, 0);
 });
