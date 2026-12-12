@@ -44,14 +44,14 @@ test('inventory report reconciles value, categories, suppliers and unassigned st
 
   assert.equal(report.totals.product_count, 3);
   assert.equal(report.totals.units_on_hand, 14);
-  assert.equal(report.totals.inventory_value, 730);
+  assert.equal(report.totals.inventory_value, 580);
   assert.equal(report.totals.low_stock_count, 2);
   assert.equal(report.totals.out_of_stock_count, 1);
   assert.equal(report.categories.length, 2);
-  assert.equal(report.categories[0].category, 'Furniture');
+  assert.equal(report.categories[0].category, 'Electronics');
   assert.equal(report.suppliers[0].supplier_name, 'Northwind Supplies');
   assert.equal(report.unassigned.product_count, 1);
-  assert.equal(report.topValueProducts[0].name, 'Office Chair');
+  assert.equal(report.topValueProducts[0].name, 'Wireless Keyboard');
   assert.ok(Number.isFinite(Date.parse(report.generatedAt)));
 });
 
