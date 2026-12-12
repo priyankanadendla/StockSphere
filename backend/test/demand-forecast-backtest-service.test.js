@@ -12,7 +12,7 @@ function addProduct(suffix) {
     .run('BT-' + suffix + '-' + Date.now(), 'Backtest product ' + suffix, 20, 2).lastInsertRowid);
 }
 function addMovement(productId, amount, daysAgo) {
-  db.prepare('INSERT INTO stock_movements(product_id,change_amount,reason,created_at) VALUES(?,?,?,datetime("now",?))')
+  db.prepare("INSERT INTO stock_movements(product_id,change_amount,reason,created_at) VALUES(?,?,?,datetime('now',?))")
     .run(productId, -amount, 'Sale', '-' + daysAgo + ' days');
 }
 
