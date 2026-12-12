@@ -2,7 +2,7 @@ name: StockSphere CI
 
 on:
   pull_request:
-    branches: [develop, main]
+    branches: [develop, main, 'quality/**']
   push:
     branches: [develop, main]
 
