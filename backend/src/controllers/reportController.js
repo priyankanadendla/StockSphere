@@ -29,6 +29,10 @@ function getReorderReport(req, res) {
   res.json(reportService.getReorderReport(req.query));
 }
 
+function getStockForecast(req, res) {
+  res.json(reportService.getStockForecast(req.query));
+}
+
 function getMovementTrend(req, res) {
   res.json(reportService.getMovementTrend(req.query));
 }
@@ -37,5 +41,6 @@ module.exports = {
   getInventoryReport,
   getInventoryCsv,
   getReorderReport,
-  getMovementTrend
+  getMovementTrend,
+  getStockForecast
 };
